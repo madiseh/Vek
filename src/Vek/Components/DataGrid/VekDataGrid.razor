@@ -4,10 +4,13 @@
 @using Vek.Extensions
 @using Vek.Resources
 @using Vek.Utilities
+@using System.Globalization
 @inject InternalVekLocalizer Localizer
 
 @{
     _currentRenderFilteredItemsCache = null;
+    _columnVirtualizer.SetOptions(IsColumnVirtualizationActive, _columnOverscanCountState.Value);
+    _columnVirtualizer.Update(RenderedColumns);
 }
 
 <CascadingValue IsFixed="true" Value="this">@Columns</CascadingValue>
@@ -104,9 +107,17 @@
                                     @Header
                                 </CascadingValue>
                                 <tr class="vek-table-row">
-                                    @foreach (var column in RenderedColumns)
+                                    @foreach (var entry in ColumnVirtualizationEntries)
                                     {
-                                        <HeaderCell @key="column" SortDirection="@(GetColumnSortDirection(column.PropertyName))" T="T" Column="@column"></HeaderCell>
+                                        if (entry.IsSpacer)
+                                        {
+                                            <th class="vek-datagrid-column-virtualizer-spacer" aria-hidden="true" style="@GetColumnSpacerStyle(entry.SpacerWidth)"></th>
+                                        }
+                                        else
+                                        {
+                                            var column = entry.Column!;
+                                            <HeaderCell @key="column" SortDirection="@(GetColumnSortDirection(column.PropertyName))" T="T" Column="@column"></HeaderCell>
+                                        }
                                     }
                                 </tr>
                                 @if (_filtersMenuVisible && FilterMode == DataGridFilterMode.Simple)
@@ -247,9 +258,17 @@
                                 else if (Filterable && FilterMode == DataGridFilterMode.ColumnFilterRow)
                                 {
                                     <tr class="vek-table-row">
-                                        @foreach (var column in RenderedColumns)
+                                        @foreach (var entry in ColumnVirtualizationEntries)
                                         {
-                                            <FilterHeaderCell T="T" Column="@column" />
+                                            if (entry.IsSpacer)
+                                            {
+                                                <th class="vek-datagrid-column-virtualizer-spacer" aria-hidden="true" style="@GetColumnSpacerStyle(entry.SpacerWidth)"></th>
+                                            }
+                                            else
+                                            {
+                                                var column = entry.Column!;
+                                                <FilterHeaderCell T="T" Column="@column" />
+                                            }
                                         }
                                     </tr>
                                 }
@@ -267,13 +286,19 @@
                                     // Reading CurrentPageItems refreshes FilteredItems, and with it the grouping state, so it has to happen before IsGrouped picks which body to render.
                                     var hasCurrentPageItems = CurrentPageItems.Any();
                                 }
-                                @if (Virtualize || hasCurrentPageItems)
+                                @if (HasNewRow && IsNewRowAtTop)
+                                {
+                                    <tr class="vek-table-row vek-data-grid-new-row" aria-label="New row">
+                                        @NewRowCells(NewRowItem!)
+                                    </tr>
+                                }
+                                @if (Virtualize || hasCurrentPageItems || HasNewRow)
                                 {
                                     if (IsGrouped)
                                     {
                                         var groupItemsPage = GroupItemsPage;
                                         var groupDefinitions = GetGroupDefinitions(_groupDefinition!, groupItemsPage);
-                                        if (!groupItemsPage.Any())
+                                        if (!groupItemsPage.Any() && !HasNewRow)
                                         {
                                             <tr>
                                                 <th colspan="1000" class="vek-table-empty-row">
@@ -301,6 +326,12 @@
                                         <DataGridVirtualizeRow T="T" DataGrid="this" 
                                         RowClick="@(args => OnRowClickedAsync(args.args, args.item, args.index))" 
                                         ContextRowClick="@(args => OnContextMenuClickedAsync(args.args, args.item, args.index))" />
+                                    }
+                                    @if (HasNewRow && IsNewRowAtBottom)
+                                    {
+                                        <tr class="vek-table-row vek-data-grid-new-row" aria-label="New row">
+                                            @NewRowCells(NewRowItem!)
+                                        </tr>
                                     }
                                 }
                                 else if (Loading ? LoadingContent != null : NoRecordsContent != null)
@@ -598,10 +629,18 @@
         @<text>
              @if (currentItems is not null)
              {
-                 foreach (var column in RenderedColumns)
+                 foreach (var entry in ColumnVirtualizationEntries)
                  {
-                     if (!column.HiddenState.Value)
+                     if (entry.IsSpacer)
                      {
+                         if (HasFooter)
+                         {
+                             <td class="vek-datagrid-column-virtualizer-spacer" aria-hidden="true" style="@GetColumnSpacerStyle(entry.SpacerWidth)"></td>
+                         }
+                     }
+                     else
+                     {
+                         var column = entry.Column!;
                          if (column.AggregateDefinition is not null || column.GetFooterTemplate() is not null || HasFooter)
                          {
                              <FooterCell T="T" Column="@column" CurrentItems="@currentItems" GroupItems="@groupItems"></FooterCell>
@@ -611,14 +650,49 @@
              }
          </text>;
 
+    internal string GetColumnSpacerStyle(double width)
+    {
+        var widthValue = $"{width.ToString("0.##", CultureInfo.InvariantCulture)}px";
+        return new StyleBuilder()
+            .AddStyle("width", widthValue)
+            .AddStyle("min-width", widthValue)
+            .AddStyle("max-width", widthValue)
+            .Build();
+    }
 
-    internal RenderFragment Cell(Column<T> column, T item, int rowIndex, int colIndex) =>
+
+    private RenderFragment NewRowCells(T item) =>
+        @<text>
+            @{
+                var visibleColumns = RenderedColumns.Where(column => !column.HiddenState.Value).ToArray();
+                var rowIndex = IsNewRowAtTop ? -1 : GetVisibleRowItems().Count;
+            }
+            @if (visibleColumns.Length == 0)
+            {
+                <td colspan="1000">
+                    <div class="d-flex flex-wrap gap-2">
+                        <VekButton OnClick="@CommitNewRowAsync">Create</VekButton>
+                        <VekButton OnClick="@CancelNewRowAsync">Cancel</VekButton>
+                    </div>
+                </td>
+            }
+            else
+            {
+                @for (var index = 0; index < visibleColumns.Length; index++)
+                {
+                    var column = visibleColumns[index];
+                    @Cell(column, item, rowIndex, index, isNewRow: true, includeNewRowActions: index == visibleColumns.Length - 1)
+                }
+            }
+        </text>;
+
+    internal RenderFragment Cell(Column<T> column, T item, int rowIndex, int colIndex, bool isNewRow = false, bool includeNewRowActions = false) =>
         @<text>
              @{
                  // For inline editing, use the editing copy if this row is being edited
-                 var effectiveItem = GetEditingItemOrSource(item);
-                 var cell = new Cell<T>(this, column, effectiveItem, item);
-                 var isInlineEditing = EditMode == DataGridEditMode.Inline && IsEditingItem(item);
+                 var effectiveItem = isNewRow ? item : GetEditingItemOrSource(item);
+                 var cell = new Cell<T>(this, column, effectiveItem, item, isNewRow);
+                 var isInlineEditing = isNewRow || (EditMode == DataGridEditMode.Inline && IsEditingItem(item));
                  var cellTemplate = column.GetCellTemplate();
                  // Determine if we should show edit mode controls:
                  // - Column must be Editable AND not ReadOnly
@@ -631,14 +705,14 @@
                  var showEditMode = column.Editable && !ReadOnly &&
                                     (EditMode == DataGridEditMode.Cell || isInlineEditing) &&
                                     hasEditableContent;
-                 var cellDisplayTemplate = cellTemplate is null && !showEditMode
+                var cellDisplayTemplate = cellTemplate is null && !showEditMode && !isNewRow
                      ? column.GetCellDisplayTemplate(cell.Context.Item)
                      : null;
-                 var cellClickCallback = GetCellClickCallback(item, rowIndex, colIndex, column);
-                 var cellContextMenuClickCallback = GetCellContextMenuClickCallback(item, rowIndex, colIndex, column);
-                 var cellSelected = IsCellSelected(rowIndex, colIndex);
-                 var cellFocused = IsCellFocused(rowIndex, colIndex);
-                 var cellTabIndex = KeyboardHandler.GetCellTabIndex(rowIndex, colIndex);
+                var cellClickCallback = isNewRow ? default : GetCellClickCallback(item, rowIndex, colIndex, column);
+                var cellContextMenuClickCallback = isNewRow ? default : GetCellContextMenuClickCallback(item, rowIndex, colIndex, column);
+                var cellSelected = !isNewRow && IsCellSelected(rowIndex, colIndex);
+                var cellFocused = !isNewRow && IsCellFocused(rowIndex, colIndex);
+                var cellTabIndex = isNewRow ? null : KeyboardHandler.GetCellTabIndex(rowIndex, colIndex);
                  var cellClass = new CssBuilder(cell.ComputedClass)
                      .AddClass("vek-data-grid-cell-selected", cellSelected)
                      .AddClass("vek-table-cell-focused", cellFocused)
@@ -651,9 +725,9 @@
                  aria-selected="@GetCellAriaSelected(item, cellSelected)"
                  @onclick="cellClickCallback"
                  @onclick:stopPropagation="@(CellClick.HasDelegate || _selectionModeState.Value == DataGridSelectionMode.CellRange || _keyboardNavigationEnabledState.Value)"
-                 @onmousedown="GetCellMouseDownCallback(rowIndex, colIndex)"
-                 @onmouseover="GetCellMouseEnterCallback(rowIndex, colIndex)"
-                 @onmouseup="GetCellMouseUpCallback()"
+                 @onmousedown="@(isNewRow ? default : GetCellMouseDownCallback(rowIndex, colIndex))"
+                 @onmouseover="@(isNewRow ? default : GetCellMouseEnterCallback(rowIndex, colIndex))"
+                 @onmouseup="@(isNewRow ? default : GetCellMouseUpCallback())"
                  @oncontextmenu="cellContextMenuClickCallback"
                  @oncontextmenu:stopPropagation="@(CellContextMenuClick.HasDelegate || HasCellContextMenu)"
                  @oncontextmenu:preventDefault="@(CellContextMenuClick.HasDelegate || HasCellContextMenu)">
@@ -664,13 +738,13 @@
                      {
                          @* An inline editor registers with the grid's own validator, which forwards it to Validator but keeps a commit scoped to the row being edited. *@
                          <CascadingValue TValue="Interfaces.IForm" Value="@_inlineEditValidator" IsFixed="true">
-                             @EditCell(column, cell)
+                             @EditCell(column, cell, isNewRow)
                          </CascadingValue>
                      }
                      else
                      {
                          @* Cell edit mode reuses the row-level Validator cascade so a grid full of editors does not double the component count. *@
-                         @EditCell(column, cell)
+                         @EditCell(column, cell, isNewRow)
                      }
                  }
                  else
@@ -698,10 +772,17 @@
                          @RenderCellHighlightedText(text, column)
                      }
                  }
+             @if (includeNewRowActions)
+             {
+                 <div class="d-flex flex-wrap gap-2 mt-2">
+                     <VekButton OnClick="@CommitNewRowAsync">Create</VekButton>
+                     <VekButton OnClick="@CancelNewRowAsync">Cancel</VekButton>
+                 </div>
+             }
              </td>
          </text>;
 
-    internal RenderFragment EditCell(Column<T> column, Cell<T> cell) =>
+    internal RenderFragment EditCell(Column<T> column, Cell<T> cell, bool isNewRow = false) =>
         @<text>
              @if (column.EditTemplate is not null)
              {
@@ -714,7 +795,7 @@
                                ValueChanged="@cell.StringValueChangedAsync"
                                Margin="@Margin.Dense" Style="margin-top:0"
                                Required="@column.Required"
-                               Immediate="@(EditMode == DataGridEditMode.Inline)"
+                               Immediate="@(isNewRow || EditMode == DataGridEditMode.Inline)"
                                Variant="@Variant.Text" Culture="@column.Culture" />
              }
              else if (column.isNumber)
@@ -724,7 +805,7 @@
                                   ValueChanged="@cell.NumberValueChangedAsync"
                                   Margin="@Margin.Dense" Style="margin-top:0"
                                   Required="@column.Required"
-                                  Immediate="@(EditMode == DataGridEditMode.Inline)"
+                                  Immediate="@(isNewRow || EditMode == DataGridEditMode.Inline)"
                                   Variant="@Variant.Text" Culture="@column.Culture"
                                   Format="@column.ContentFormat" />
              }

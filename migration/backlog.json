@@ -223,9 +223,12 @@
       "title": "DataGrid Master-Detail Auto-Collapse and Cascade Expand Control",
       "module": "DataGrid",
       "priority": 17,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/017-datagrid-master-detail-auto-collapse.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T22:24:53Z",
+      "completed_at": "2026-11-27T23:19:07Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/183"
     },
     {
       "id": "018",
@@ -233,9 +236,12 @@
       "title": "DataGrid Horizontal Column Virtualization for Ultra-Wide Grids",
       "module": "DataGrid",
       "priority": 18,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/018-datagrid-column-virtualization.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T22:57:19Z",
+      "completed_at": "2026-11-28T07:00:18Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/186"
     },
     {
       "id": "019",
@@ -243,9 +249,12 @@
       "title": "DataGrid Inline Create Row and Top/Bottom Insertion Mode",
       "module": "DataGrid",
       "priority": 19,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/019-datagrid-inline-create-row.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T23:06:19Z",
+      "completed_at": "2026-11-28T06:48:52Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/184"
     },
     {
       "id": "020",
@@ -278,7 +287,7 @@
       "title": "DataGrid Built-in Edit Row Validation Summary Integration",
       "module": "DataGrid",
       "priority": 22,
-      "status": "backlog",
+      "status": "ready",
       "specification": "specifications/022-datagrid-validation-summary-integration.md",
       "dependencies": [
         "019"

@@ -32,13 +32,16 @@ namespace Vek
     /// <seealso cref="VekDataGridPager{T}" />
     /// <seealso cref="VekTable{T}" />
     [CascadingTypeParameter(nameof(T))]
-    public partial class VekDataGrid<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T> : VekComponentBase, IDisposable
+    public partial class VekDataGrid<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T> : VekComponentBase, IDisposable, IAsyncDisposable
     {
         [Inject]
         private IJSRuntime JSRuntime { get; set; } = null!;
 
         [Inject]
         private IScrollManager ScrollManager { get; set; } = null!;
+
+        [Inject]
+        private IScrollListenerFactory ScrollListenerFactory { get; set; } = null!;
 
         private VekForm? _editForm;
         internal int? _rowsPerPage;
@@ -70,6 +73,8 @@ namespace Vek
         private readonly ParameterState<T?> _selectedItemState;
         private readonly ParameterState<HashSet<T>?> _selectedItemsState;
         private readonly ParameterState<bool> _expandSingleRowState;
+        private readonly ParameterState<bool> _autoCollapseDetailRowsState;
+        private readonly DataGridDetailViewManager<T> _detailViewManager;
         internal readonly ParameterState<bool> _showFilterRowState;
         internal readonly ParameterState<int> _filterRowInputDelayState;
         internal readonly ParameterState<bool> _showSearchBoxState;
@@ -88,6 +93,10 @@ namespace Vek
         private readonly ParameterState<DataGridCellRange?> _selectedCellRangeState;
         private readonly ParameterState<bool> _contextMenuEnabledState;
         private readonly ParameterState<bool> _allowRowReorderState;
+        private readonly ParameterState<bool> _virtualizeColumnsState;
+        private readonly ParameterState<int> _columnOverscanCountState;
+        private readonly DataGridColumnVirtualizer<T> _columnVirtualizer = new();
+        private IScrollListener? _columnScrollListener;
         private readonly DataGridRowDragManager<T> _rowDragManager = new();
         private VekMenu? _contextMenu;
         private bool _contextMenuOpen;
@@ -116,6 +125,19 @@ namespace Vek
         internal int CurrentFocusedColumnIndex => _focusedColumnIndexState.Value;
         internal T? CurrentFocusedItem => _focusedItemState.Value;
         internal bool HasActiveEdit => !EqualityComparer<T?>.Default.Equals(_editingSourceItem, default) || _isEditFormOpen;
+        internal IReadOnlyList<DataGridColumnVirtualizationEntry<T>> ColumnVirtualizationEntries
+        {
+            get
+            {
+                _columnVirtualizer.SetOptions(IsColumnVirtualizationActive, _columnOverscanCountState.Value);
+                _columnVirtualizer.Update(RenderedColumns);
+                return _columnVirtualizer.Entries;
+            }
+        }
+        internal bool IsColumnVirtualizationActive =>
+            _virtualizeColumnsState.Value &&
+            ColGroup is null &&
+            !RenderedColumns.Any(column => column.HeaderColSpan > 1 || column.FooterColSpan > 1);
 
         private const string PrePrefix = "__vek_dg_pre__:";
         private const string PostPrefix = "__vek_dg_post__:";
@@ -147,6 +169,7 @@ namespace Vek
             SelectedItems = new HashSet<T>(Comparer);
             _openHierarchies = new HashSet<T>(Comparer);
             _initialExpansions = new HashSet<T>(Comparer);
+            _detailViewManager = new DataGridDetailViewManager<T>(_openHierarchies);
             FocusManager = new DataGridFocusManager<T>(this);
             KeyboardHandler = new DataGridAriaKeyboardHandler<T>(this);
             using var registerScope = CreateRegisterScope();
@@ -167,6 +190,10 @@ namespace Vek
             _expandSingleRowState = registerScope.RegisterParameter<bool>(nameof(ExpandSingleRow))
                 .WithParameter(() => ExpandSingleRow)
                 .WithChangeHandler(OnExpandSingleRowChangedAsync);
+
+            _autoCollapseDetailRowsState = registerScope.RegisterParameter<bool>(nameof(AutoCollapseDetailRows))
+                .WithParameter(() => AutoCollapseDetailRows)
+                .WithChangeHandler(OnAutoCollapseDetailRowsChangedAsync);
 
             registerScope.RegisterParameter<IEqualityComparer<T>?>(nameof(Comparer))
                 .WithParameter(() => Comparer)
@@ -236,6 +263,14 @@ namespace Vek
 
             _allowRowReorderState = registerScope.RegisterParameter<bool>(nameof(AllowRowReorder))
                 .WithParameter(() => AllowRowReorder);
+
+            _virtualizeColumnsState = registerScope.RegisterParameter<bool>(nameof(VirtualizeColumns))
+                .WithParameter(() => VirtualizeColumns)
+                .WithChangeHandler(OnColumnVirtualizationParametersChangedAsync);
+
+            _columnOverscanCountState = registerScope.RegisterParameter<int>(nameof(ColumnOverscanCount))
+                .WithParameter(() => ColumnOverscanCount)
+                .WithChangeHandler(OnColumnVirtualizationParametersChangedAsync);
         }
 
         protected string Classname =>
@@ -260,7 +295,7 @@ namespace Vek
 
         protected string Stylename =>
             new StyleBuilder()
-                .AddStyle("overflow-x", "auto", when: HorizontalScrollbar || ColumnResizeMode == ResizeMode.Container)
+                .AddStyle("overflow-x", "auto", when: HorizontalScrollbar || _virtualizeColumnsState.Value || ColumnResizeMode == ResizeMode.Container)
                 .AddStyle("position", "relative", when: HasStickyColumns)
                 .AddStyle(Style)
                 .Build();
@@ -268,13 +303,13 @@ namespace Vek
         protected string TableStyle =>
             new StyleBuilder()
                 .AddStyle("height", Height, !string.IsNullOrWhiteSpace(Height))
-                .AddStyle("display", "block", when: HorizontalScrollbar)
+                  .AddStyle("display", "block", when: HorizontalScrollbar || _virtualizeColumnsState.Value)
                 .Build();
 
         protected string TableRootStyle =>
             new StyleBuilder()
-                .AddStyle("width", "max-content", when: HorizontalScrollbar || ColumnResizeMode == ResizeMode.Container)
-                .AddStyle("min-width", "100%", when: HorizontalScrollbar || ColumnResizeMode == ResizeMode.Container)
+                .AddStyle("width", "max-content", when: HorizontalScrollbar || _virtualizeColumnsState.Value || ColumnResizeMode == ResizeMode.Container)
+                .AddStyle("min-width", "100%", when: HorizontalScrollbar || _virtualizeColumnsState.Value || ColumnResizeMode == ResizeMode.Container)
                 .Build();
 
         protected string TableClass =>
@@ -465,6 +500,14 @@ namespace Vek
 
         internal T? _editingSourceItem;
 
+        private T? _newRowItem;
+        private bool _isCreatingNewRow;
+
+        internal bool HasNewRow => _isCreatingNewRow;
+        internal T? NewRowItem => _newRowItem;
+        internal bool IsNewRowAtTop => NewRowPosition == global::Vek.NewRowPosition.Top;
+        internal bool IsNewRowAtBottom => NewRowPosition == global::Vek.NewRowPosition.Bottom;
+
         internal T? _previousEditingItem;
         internal bool _isEditFormOpen;
 
@@ -568,6 +611,20 @@ namespace Vek
         /// </remarks>
         [Parameter]
         public EventCallback<T> CanceledEditingItem { get; set; }
+
+        /// <summary>
+        /// Occurs when a new row is started and its initial item is ready for editing.
+        /// </summary>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Behavior)]
+        public EventCallback<T> OnRowCreating { get; set; }
+
+        /// <summary>
+        /// Occurs after a new row has passed validation and is ready to be added to the data source.
+        /// </summary>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Behavior)]
+        public EventCallback<T> OnRowCreated { get; set; }
 
         /// <summary>
         /// Invoked when the user saves changes to an item, allowing validation, persistence, or other pre-commit work.
@@ -1162,6 +1219,26 @@ namespace Vek
         public bool Virtualize { get; set; }
 
         /// <summary>
+        /// Renders only the columns near the horizontal scroll viewport.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>false</c>. Pinned columns remain rendered while the visible column window changes.
+        /// </remarks>
+        [Parameter, ParameterState]
+        [Category(CategoryTypes.DataGrid.Behavior)]
+        public bool VirtualizeColumns { get; set; }
+
+        /// <summary>
+        /// The number of columns rendered before and after the horizontal viewport when <see cref="VirtualizeColumns"/> is enabled.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>3</c>.
+        /// </remarks>
+        [Parameter, ParameterState]
+        [Category(CategoryTypes.DataGrid.Behavior)]
+        public int ColumnOverscanCount { get; set; } = 3;
+
+        /// <summary>
         /// A RenderFragment that will be used as a placeholder when the Virtualize component is asynchronously loading data.
         /// This placeholder is displayed for each item in the data source that is yet to be loaded. Useful for presenting a loading indicator
         /// in a data grid row while the actual data is being fetched from the server.
@@ -1256,6 +1333,24 @@ namespace Vek
         /// </remarks>
         [Parameter]
         public DataGridEditMode? EditMode { get; set; }
+
+        /// <summary>
+        /// Positions the active new row before or after the data rows.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <see cref="NewRowPosition.Top"/>.
+        /// </remarks>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Behavior)]
+        public NewRowPosition NewRowPosition { get; set; }
+
+        /// <summary>
+        /// Creates the item used when <see cref="StartNewRowAsync"/> begins a new row.
+        /// </summary>
+        /// <remarks>This factory is required.</remarks>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Behavior)]
+        public Func<T>? NewItemFactory { get; set; }
 
         /// <summary>
         /// The behavior which begins editing a cell when <see cref="EditMode"/> is <see cref="DataGridEditMode.Form"/>.
@@ -1951,6 +2046,14 @@ namespace Vek
         public bool ExpandSingleRow { get; set; }
 
         /// <summary>
+        /// Collapses other detail rows when a detail row is expanded.
+        /// </summary>
+        /// <remarks>Defaults to <c>false</c>.</remarks>
+        [Parameter, ParameterState]
+        [Category(CategoryTypes.DataGrid.Behavior)]
+        public bool AutoCollapseDetailRows { get; set; }
+
+        /// <summary>
         /// The comparer used to determine row selection.
         /// </summary>
         /// <remarks>
@@ -2262,7 +2365,44 @@ namespace Vek
                 PagerStateHasChangedEvent?.Invoke();
             }
 
+            if (IsColumnVirtualizationActive)
+            {
+                if (_columnScrollListener is null)
+                {
+                    _columnScrollListener = ScrollListenerFactory.Create($"#{_gridId}", 16);
+                    _columnScrollListener.OnScroll += OnColumnScroll;
+                }
+
+                var scrollData = await _columnScrollListener.GetCurrentScrollDataAsync();
+                if (_columnVirtualizer.SetViewport(scrollData.ScrollLeft, scrollData.ClientWidth, RightToLeft) &&
+                    _columnVirtualizer.Update(RenderedColumns))
+                {
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+            else if (_columnScrollListener is not null)
+            {
+                _columnScrollListener.OnScroll -= OnColumnScroll;
+                await _columnScrollListener.DisposeAsync();
+                _columnScrollListener = null;
+            }
+
             await base.OnAfterRenderAsync(firstRender);
+        }
+
+        private Task OnColumnVirtualizationParametersChangedAsync()
+        {
+            _columnVirtualizer.SetOptions(_virtualizeColumnsState.Value, _columnOverscanCountState.Value);
+            return Task.CompletedTask;
+        }
+
+        private void OnColumnScroll(object? sender, ScrollEventArgs args)
+        {
+            if (_columnVirtualizer.SetViewport(args.ScrollLeft, args.ClientWidth, RightToLeft) &&
+                _columnVirtualizer.Update(RenderedColumns))
+            {
+                _ = InvokeAsync(StateHasChanged);
+            }
         }
 
         public override async Task SetParametersAsync(ParameterView parameters)
@@ -2332,7 +2472,8 @@ namespace Vek
             // These are safe to reassign because CellContext captures them by reference but is constructed fresh inside the render fragment on every render.
             var previousSelectionCount = Selection.Count;
             Selection = new HashSet<T>(Selection, args.Value);
-            _openHierarchies = new HashSet<T>(_openHierarchies, args.Value);
+            _detailViewManager.UpdateComparer(args.Value);
+            _openHierarchies = _detailViewManager.ExpandedItems;
             _initialExpansions = new HashSet<T>(_initialExpansions, args.Value);
 
             // A coarser comparer collapses entries that were previously distinct, which silently drops rows from the selection.
@@ -2346,17 +2487,24 @@ namespace Vek
         private async Task OnExpandSingleRowChangedAsync(ParameterChangedEventArgs<bool> args)
         {
             // If user changes the ExpandSingleRow parameter, clear all open hierarchies except the first
-            if (_openHierarchies.Count > 0)
+            await KeepSingleDetailRowExpandedAsync();
+        }
+
+        private Task OnAutoCollapseDetailRowsChangedAsync(ParameterChangedEventArgs<bool> args)
+        {
+            return args.Value ? KeepSingleDetailRowExpandedAsync() : Task.CompletedTask;
+        }
+
+        private async Task KeepSingleDetailRowExpandedAsync()
+        {
+            if (_openHierarchies.Count <= 1)
             {
-                var first = _openHierarchies.First();
-                foreach (var item in _openHierarchies.Skip(1))
-                {
-                    await InvokeHierarchyVisibilityToggledAsync(new(item, false));
-                }
-                _openHierarchies.Clear();
-                _openHierarchies.Add(first);
-                await InvokeAsync(StateHasChanged);
+                return;
             }
+
+            var first = _openHierarchies.First();
+            var changes = _detailViewManager.SetExpanded(first, true, autoCollapse: true, isDisabled: null);
+            await InvokeDetailVisibilityChangesAsync(changes);
         }
 
         private async Task OnFocusedRowIndexChangedAsync(ParameterChangedEventArgs<int> args)
@@ -4025,6 +4173,70 @@ namespace Vek
         }
 
         /// <summary>
+        /// Starts a new row using <see cref="NewItemFactory"/>.
+        /// </summary>
+        /// <remarks>
+        /// The <see cref="OnRowCreating"/> callback runs after the new item is created and before the row is rendered.
+        /// </remarks>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        public async Task StartNewRowAsync()
+        {
+            if (ReadOnly || _isCreatingNewRow || HasActiveEdit)
+                return;
+
+            if (NewItemFactory is null)
+                throw new InvalidOperationException($"{nameof(NewItemFactory)} must be set before starting a new row.");
+
+            var item = NewItemFactory();
+
+            if (item is null)
+                throw new InvalidOperationException($"{nameof(NewItemFactory)} must return a non-null item.");
+
+            await OnRowCreating.InvokeAsync(item);
+            _newRowItem = item;
+            _isCreatingNewRow = true;
+            await InvokeAsync(StateHasChanged);
+        }
+
+        /// <summary>
+        /// Validates and completes the active new row.
+        /// </summary>
+        /// <remarks>
+        /// When validation succeeds, <see cref="OnRowCreated"/> receives the new item so the caller can add it to the data source.
+        /// The row remains open when validation fails or the callback throws.
+        /// </remarks>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        public async Task CommitNewRowAsync()
+        {
+            if (!_isCreatingNewRow)
+                return;
+
+            await _inlineEditValidator.ValidateAsync();
+            if (_inlineEditValidator.Errors.Length > 0)
+                return;
+
+            var item = _newRowItem!;
+            await OnRowCreated.InvokeAsync(item);
+            _newRowItem = default;
+            _isCreatingNewRow = false;
+            await InvokeAsync(StateHasChanged);
+        }
+
+        /// <summary>
+        /// Discards the active new row without invoking <see cref="OnRowCreated"/>.
+        /// </summary>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        public async Task CancelNewRowAsync()
+        {
+            if (!_isCreatingNewRow)
+                return;
+
+            _newRowItem = default;
+            _isCreatingNewRow = false;
+            await InvokeAsync(StateHasChanged);
+        }
+
+        /// <summary>
         /// Commits inline edits, persists changes to the source item, and exits edit mode.
         /// </summary>
         /// <remarks>
@@ -5091,13 +5303,8 @@ namespace Vek
         /// </summary>
         public async Task ExpandAllHierarchy()
         {
-            Debug.Assert(_buttonDisabledFunc is not null);
-            var expandedItems = FilteredItems.Where(x => !_buttonDisabledFunc(x) && _openHierarchies.Add(x));
-            foreach (var item in expandedItems)
-            {
-                await InvokeHierarchyVisibilityToggledAsync(new(item, true));
-            }
-            await InvokeAsync(StateHasChanged);
+            var changes = _detailViewManager.ExpandAll(FilteredItems, _buttonDisabledFunc);
+            await InvokeDetailVisibilityChangesAsync(changes);
         }
 
         /// <summary>
@@ -5105,13 +5312,37 @@ namespace Vek
         /// </summary>
         public async Task CollapseAllHierarchy()
         {
-            Debug.Assert(_buttonDisabledFunc is not null);
-            foreach (var openedHierarchy in _openHierarchies.Where(x => !_buttonDisabledFunc(x)).ToList())
-            {
-                await InvokeHierarchyVisibilityToggledAsync(new(openedHierarchy, false));
-                _openHierarchies.Remove(openedHierarchy);
-            }
-            await InvokeAsync(StateHasChanged);
+            var changes = _detailViewManager.CollapseAll(_buttonDisabledFunc);
+            await InvokeDetailVisibilityChangesAsync(changes);
+        }
+
+        /// <summary>
+        /// Expands every enabled detail row in the current filtered items.
+        /// </summary>
+        public Task ExpandAllDetailsAsync() => ExpandAllHierarchy();
+
+        /// <summary>
+        /// Collapses every enabled detail row that is currently expanded.
+        /// </summary>
+        public Task CollapseAllDetailsAsync() => CollapseAllHierarchy();
+
+        /// <summary>
+        /// Reports whether the specified item has an expanded detail row.
+        /// </summary>
+        public bool IsDetailRowExpanded(T item) => _detailViewManager.IsExpanded(item);
+
+        /// <summary>
+        /// Sets the detail row for an item to the requested expanded state.
+        /// </summary>
+        /// <remarks>
+        /// Expanding an item collapses other items when <see cref="AutoCollapseDetailRows"/> or <see cref="ExpandSingleRow"/> is enabled.
+        /// Items disabled by the hierarchy column are not changed.
+        /// </remarks>
+        public async Task SetDetailRowExpandedAsync(T item, bool expanded)
+        {
+            var autoCollapse = expanded && (_autoCollapseDetailRowsState.Value || _expandSingleRowState.Value);
+            var changes = _detailViewManager.SetExpanded(item, expanded, autoCollapse, _buttonDisabledFunc);
+            await InvokeDetailVisibilityChangesAsync(changes);
         }
 
         /// <summary>
@@ -5120,33 +5351,16 @@ namespace Vek
         /// <param name="item">The item whose hierarchy visibility is to be toggled.</param>
         public async Task ToggleHierarchyVisibilityAsync(T item)
         {
-            // if ExpandSingleRow is true, clear all open hierarchies, which will immediately add the item that was clicked.
-            if (_expandSingleRowState.Value)
-            {
-                var itemWasOpen = _openHierarchies.Contains(item);
-                foreach (var openedHierarchy in _openHierarchies.Where(x => x != null && !x.Equals(item)))
-                {
-                    await InvokeHierarchyVisibilityToggledAsync(new(openedHierarchy, false));
-                }
-                _openHierarchies.Clear();
-                _openHierarchies.Add(item);
-                if (!itemWasOpen)
-                {
-                    await InvokeHierarchyVisibilityToggledAsync(new(item, true));
-                }
-                await InvokeAsync(StateHasChanged);
-                return;
-            }
+            var autoCollapse = _autoCollapseDetailRowsState.Value || _expandSingleRowState.Value;
+            var changes = _detailViewManager.Toggle(item, autoCollapse, _buttonDisabledFunc);
+            await InvokeDetailVisibilityChangesAsync(changes);
+        }
 
-            // if item doesn't exist remove will return false and add the item
-            if (!_openHierarchies.Remove(item))
+        private async Task InvokeDetailVisibilityChangesAsync(IReadOnlyList<DataGridHierarchyVisibilityToggledEventArgs<T>> changes)
+        {
+            foreach (var change in changes)
             {
-                _openHierarchies.Add(item);
-                await InvokeHierarchyVisibilityToggledAsync(new(item, true));
-            }
-            else
-            {
-                await InvokeHierarchyVisibilityToggledAsync(new(item, false));
+                await InvokeHierarchyVisibilityToggledAsync(change);
             }
 
             await InvokeAsync(StateHasChanged);
@@ -5355,6 +5569,20 @@ namespace Vek
         public void Dispose()
         {
             Dispose(disposing: true);
+            GC.SuppressFinalize(this);
+        }
+
+        /// <inheritdoc />
+        public async ValueTask DisposeAsync()
+        {
+            Dispose(disposing: true);
+            if (_columnScrollListener is not null)
+            {
+                _columnScrollListener.OnScroll -= OnColumnScroll;
+                await _columnScrollListener.DisposeAsync();
+                _columnScrollListener = null;
+            }
+
             GC.SuppressFinalize(this);
         }
 
