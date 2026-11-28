@@ -705,11 +705,14 @@
                  var showEditMode = column.Editable && !ReadOnly &&
                                     (EditMode == DataGridEditMode.Cell || isInlineEditing) &&
                                     hasEditableContent;
-                 var cellClickCallback = isNewRow ? default : GetCellClickCallback(item, rowIndex, colIndex, column);
-                 var cellContextMenuClickCallback = isNewRow ? default : GetCellContextMenuClickCallback(item, rowIndex, colIndex, column);
-                 var cellSelected = !isNewRow && IsCellSelected(rowIndex, colIndex);
-                 var cellFocused = !isNewRow && IsCellFocused(rowIndex, colIndex);
-                 var cellTabIndex = isNewRow ? null : KeyboardHandler.GetCellTabIndex(rowIndex, colIndex);
+                var cellDisplayTemplate = cellTemplate is null && !showEditMode && !isNewRow
+                     ? column.GetCellDisplayTemplate(cell.Context.Item)
+                     : null;
+                var cellClickCallback = isNewRow ? default : GetCellClickCallback(item, rowIndex, colIndex, column);
+                var cellContextMenuClickCallback = isNewRow ? default : GetCellContextMenuClickCallback(item, rowIndex, colIndex, column);
+                var cellSelected = !isNewRow && IsCellSelected(rowIndex, colIndex);
+                var cellFocused = !isNewRow && IsCellFocused(rowIndex, colIndex);
+                var cellTabIndex = isNewRow ? null : KeyboardHandler.GetCellTabIndex(rowIndex, colIndex);
                  var cellClass = new CssBuilder(cell.ComputedClass)
                      .AddClass("vek-data-grid-cell-selected", cellSelected)
                      .AddClass("vek-table-cell-focused", cellFocused)
@@ -749,6 +752,10 @@
                      if (cellTemplate is not null)
                      {
                          @cellTemplate(cell.Context)
+                     }
+                     else if (cellDisplayTemplate is not null)
+                     {
+                         @cellDisplayTemplate(cell.Context.Item)
                      }
                      else if (column.Culture is not null && column.isNumber)
                      {
