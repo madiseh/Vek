@@ -20,6 +20,8 @@ namespace Vek;
 /// <typeparam name="T">The data grid item type.</typeparam>
 public class DataGridClipboardService<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>
 {
+    private const string ClipboardLineEnding = "\r\n";
+
     private readonly VekDataGrid<T> _dataGrid;
 
     /// <summary>
@@ -146,14 +148,16 @@ public class DataGridClipboardService<[DynamicallyAccessedMembers(DynamicallyAcc
         if (options.IncludeHeaders)
         {
             var headerValues = targetColumns.Select(DataGridExportFormatter.GetHeader);
-            sb.AppendLine(string.Join(delimiter, headerValues.Select(v => EscapeValue(v, delimiter))));
+            sb.Append(string.Join(delimiter, headerValues.Select(v => EscapeValue(v, delimiter))))
+                .Append(ClipboardLineEnding);
         }
 
         for (var r = minRow; r <= maxRow; r++)
         {
             var item = visibleRows[r];
             var rowValues = targetColumns.Select(c => FormatCellValue(c, item, options));
-            sb.AppendLine(string.Join(delimiter, rowValues.Select(v => EscapeValue(v, delimiter))));
+            sb.Append(string.Join(delimiter, rowValues.Select(v => EscapeValue(v, delimiter))))
+                .Append(ClipboardLineEnding);
         }
 
         // Return without trailing newline for clean clipboard paste
@@ -171,13 +175,15 @@ public class DataGridClipboardService<[DynamicallyAccessedMembers(DynamicallyAcc
         if (options.IncludeHeaders)
         {
             var headerValues = columns.Select(DataGridExportFormatter.GetHeader);
-            sb.AppendLine(string.Join(delimiter, headerValues.Select(v => EscapeValue(v, delimiter))));
+            sb.Append(string.Join(delimiter, headerValues.Select(v => EscapeValue(v, delimiter))))
+                .Append(ClipboardLineEnding);
         }
 
         foreach (var item in items)
         {
             var rowValues = columns.Select(c => FormatCellValue(c, item, options));
-            sb.AppendLine(string.Join(delimiter, rowValues.Select(v => EscapeValue(v, delimiter))));
+            sb.Append(string.Join(delimiter, rowValues.Select(v => EscapeValue(v, delimiter))))
+                .Append(ClipboardLineEnding);
         }
 
         return sb.ToString().TrimEnd('\r', '\n');
