@@ -1,0 +1,91 @@
+@using System.Net.Http.Json
+@using Vek.Examples.Data.Models
+@namespace Vek.Docs.Examples
+@inject HttpClient httpClient
+
+<VekStack Spacing="3">
+    <VekStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+        <VekButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveLayoutAsync">
+            Save Layout
+        </VekButton>
+        <VekButton Variant="Variant.Outlined" Color="Color.Secondary" OnClick="LoadLayoutAsync" Disabled="@(string.IsNullOrWhiteSpace(_savedLayoutJson))">
+            Load Saved Layout
+        </VekButton>
+        <VekButton Variant="Variant.Text" Color="Color.Default" OnClick="ResetLayoutAsync">
+            Reset to Default
+        </VekButton>
+    </VekStack>
+
+    @if (!string.IsNullOrWhiteSpace(_savedLayoutJson))
+    {
+        <VekAlert Severity="Severity.Info" Dense="true">
+            Layout JSON saved (@_savedLayoutJson.Length characters). Try reordering columns, resizing, hiding, or changing page/sorting, then click 'Load Saved Layout' to restore!
+        </VekAlert>
+    }
+
+    <VekDataGrid @ref="_grid"
+                 Items="@Elements"
+                 Filterable="true"
+                 SortMode="SortMode.Multiple"
+                 RowsPerPage="5"
+                 ShowColumnOptions="true"
+                 DragDropColumnReordering="true">
+        <Columns>
+            <PropertyColumn Property="x => x.Number" Title="Nr" Width="80px" />
+            <PropertyColumn Property="x => x.Sign" Title="Sign" Width="100px" />
+            <PropertyColumn Property="x => x.Name" Title="Element Name" Width="160px" />
+            <PropertyColumn Property="x => x.Position" Title="Position" Width="100px" />
+            <PropertyColumn Property="x => x.Molar" Title="Molar Mass" Width="140px" />
+            <PropertyColumn Property="x => x.Group" Title="Group" Width="100px" />
+        </Columns>
+        <PagerContent>
+            <VekDataGridPager T="Element" />
+        </PagerContent>
+    </VekDataGrid>
+</VekStack>
+
+@code {
+#nullable enable
+    private VekDataGrid<Element>? _grid;
+    private IEnumerable<Element> Elements = new List<Element>();
+    private string? _savedLayoutJson;
+    private string? _initialLayoutJson;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Elements = await httpClient.GetFromJsonAsync<List<Element>>("webapi/periodictable") ?? new List<Element>();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _grid is not null)
+        {
+            _initialLayoutJson = await _grid.SaveLayoutStateJsonAsync();
+        }
+    }
+
+    private async Task SaveLayoutAsync()
+    {
+        if (_grid is not null)
+        {
+            _savedLayoutJson = await _grid.SaveLayoutStateJsonAsync();
+        }
+    }
+
+    private async Task LoadLayoutAsync()
+    {
+        if (_grid is not null && !string.IsNullOrWhiteSpace(_savedLayoutJson))
+        {
+            await _grid.LoadLayoutStateAsync(_savedLayoutJson);
+        }
+    }
+
+    private async Task ResetLayoutAsync()
+    {
+        if (_grid is not null && !string.IsNullOrWhiteSpace(_initialLayoutJson))
+        {
+            await _grid.LoadLayoutStateAsync(_initialLayoutJson);
+        }
+    }
+#nullable disable
+}
