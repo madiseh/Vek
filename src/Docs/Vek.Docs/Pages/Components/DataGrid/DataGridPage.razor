@@ -88,6 +88,7 @@
                 <Description>
                     Export the current filtered and sorted grid view to CSV or XLSX by calling <CodeInline>ExportToCsvAsync</CodeInline> or
                     <CodeInline>ExportToXlsxAsync</CodeInline>. Both methods accept a writable <CodeInline>Stream</CodeInline> or a file name for a browser download.
+                    Summary footers and computed columns can be exported with native Excel formulas (<CodeInline>=SUM</CodeInline>, <CodeInline>=AVERAGE</CodeInline>, <CodeInline>=COUNTA</CodeInline>) and styled typography, header fill colors, and currency/percent number formatting by setting <CodeInline>ApplyStyles</CodeInline> and <CodeInline>ExportFormulas</CodeInline> in <CodeInline>DataGridExportOptions</CodeInline>.
                     Hidden columns are excluded by default. Pass <CodeInline>DataGridExportOptions</CodeInline> to include headers, export unfiltered items,
                     include hidden columns, choose a CSV delimiter, or format values by property name.
                 </Description>
