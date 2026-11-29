@@ -8,7 +8,7 @@ using System.Globalization;
 namespace Vek.Components.DataGrid.Export
 {
     /// <summary>
-    /// Configures which data and columns a data grid export contains.
+    /// Configures which data, formulas, styles, and columns a data grid export contains.
     /// </summary>
     public sealed class DataGridExportOptions
     {
@@ -36,6 +36,31 @@ namespace Vek.Components.DataGrid.Export
         /// Formats cell values by column property name.
         /// </summary>
         public IReadOnlyDictionary<string, Func<object?, string?>>? CustomFormatters { get; init; }
+
+        /// <summary>
+        /// Includes summary footer rows with calculated values or formulas in exported workbooks.
+        /// </summary>
+        public bool IncludeFooters { get; init; } = true;
+
+        /// <summary>
+        /// Emits native Excel formulas (e.g. <c>=SUM()</c>, <c>=AVERAGE()</c>) in summary footer cells instead of static evaluated strings.
+        /// </summary>
+        public bool ExportFormulas { get; init; } = true;
+
+        /// <summary>
+        /// Applies styled typography, borders, and number formats in exported XLSX workbooks.
+        /// </summary>
+        public bool ApplyStyles { get; init; }
+
+        /// <summary>
+        /// The background fill color of the header row in hexadecimal (e.g. <c>#F0F4F8</c> or <c>#2563EB</c>).
+        /// </summary>
+        public string? HeaderFillColor { get; init; }
+
+        /// <summary>
+        /// The text color of the header row in hexadecimal (e.g. <c>#1E293B</c> or <c>#FFFFFF</c>).
+        /// </summary>
+        public string? HeaderTextColor { get; init; }
     }
 
     internal static class DataGridExportFormatter
@@ -65,6 +90,16 @@ namespace Vek.Components.DataGrid.Export
             return string.IsNullOrWhiteSpace(column.Title)
                 ? column.PropertyName ?? string.Empty
                 : column.Title;
+        }
+
+        public static string GetFooter<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(Column<T> column, IEnumerable<T> items)
+        {
+            if (column.AggregateDefinition is not null)
+            {
+                return column.AggregateDefinition.GetValue(column.PropertyExpression, items);
+            }
+
+            return string.Empty;
         }
     }
 }

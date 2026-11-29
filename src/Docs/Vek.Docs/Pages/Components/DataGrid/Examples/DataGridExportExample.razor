@@ -2,15 +2,17 @@
 @namespace Vek.Docs.Examples
 
 <VekStack Row="true" Spacing="2" Class="mb-4">
-    <VekButton OnClick="DownloadCsvAsync">Download CSV</VekButton>
-    <VekButton OnClick="DownloadXlsxAsync">Download XLSX</VekButton>
+    <VekButton OnClick="DownloadCsvAsync" Variant="Variant.Outlined">Download CSV</VekButton>
+    <VekButton OnClick="DownloadXlsxAsync" Variant="Variant.Filled" Color="Color.Primary">Download Styled XLSX (with Formulas)</VekButton>
 </VekStack>
 
 <VekDataGrid @ref="_grid" Items="@people">
     <Columns>
-        <PropertyColumn Property="person => person.Name" />
-        <PropertyColumn Property="person => person.Role" />
-        <PropertyColumn Property="person => person.StartDate" Format="yyyy-MM-dd" />
+        <PropertyColumn Property="person => person.Name" Title="Employee Name" AggregateDefinition="@(new AggregateDefinition<Person> { Type = AggregateType.Count, DisplayFormat = "Total Staff: {value}" })" />
+        <PropertyColumn Property="person => person.Department" Title="Department" />
+        <PropertyColumn Property="person => person.Salary" Title="Annual Compensation" Format="C0" AggregateDefinition="@(new AggregateDefinition<Person> { Type = AggregateType.Sum, DisplayFormat = "Total: {value:C0}" })" />
+        <PropertyColumn Property="person => person.PerformanceBonusRate" Title="Bonus Rate" Format="P1" AggregateDefinition="@(new AggregateDefinition<Person> { Type = AggregateType.Avg, DisplayFormat = "Avg Bonus: {value:P1}" })" />
+        <PropertyColumn Property="person => person.StartDate" Title="Start Date" Format="yyyy-MM-dd" />
     </Columns>
 </VekDataGrid>
 
@@ -18,13 +20,26 @@
     private VekDataGrid<Person> _grid = null!;
     private readonly Person[] people =
     [
-        new("Avery Chen", "Engineer", new DateTime(2022, 6, 1)),
-        new("Morgan Patel", "Designer", new DateTime(2023, 3, 15))
+        new("Avery Chen", "Engineering", 125000m, 0.15m, new DateTime(2022, 6, 1)),
+        new("Morgan Patel", "Design", 98000m, 0.12m, new DateTime(2023, 3, 15)),
+        new("Jordan Taylor", "Product Management", 140000m, 0.18m, new DateTime(2021, 9, 10)),
+        new("Riley Brooks", "Engineering", 110000m, 0.10m, new DateTime(2024, 1, 8))
     ];
 
-    private Task DownloadCsvAsync() => _grid.ExportToCsvAsync("people.csv");
+    private Task DownloadCsvAsync() => _grid.ExportToCsvAsync("employees.csv");
 
-    private Task DownloadXlsxAsync() => _grid.ExportToXlsxAsync("people.xlsx");
+    private Task DownloadXlsxAsync()
+    {
+        var options = new DataGridExportOptions
+        {
+            ApplyStyles = true,
+            ExportFormulas = true,
+            IncludeFooters = true,
+            HeaderFillColor = "#2563EB",
+            HeaderTextColor = "#FFFFFF"
+        };
+        return _grid.ExportToXlsxAsync("employees.xlsx", options);
+    }
 
-    private record Person(string Name, string Role, DateTime StartDate);
+    private record Person(string Name, string Department, decimal Salary, decimal PerformanceBonusRate, DateTime StartDate);
 }

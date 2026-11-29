@@ -184,4 +184,118 @@ public class DataGridExportTests : BunitTest
         values.Should().Contain("2024-01-02");
         values.Should().NotContain("Department");
     }
+
+    private static void RenderColumnsWithAggregates(RenderTreeBuilder builder)
+    {
+        builder.OpenComponent<PropertyColumn<Person, string>>(0);
+        builder.AddAttribute(1, nameof(PropertyColumn<Person, string>.Property), (Expression<Func<Person, string>>)(person => person.Name));
+        builder.AddAttribute(2, nameof(PropertyColumn<Person, string>.Title), "Employee, name");
+        builder.AddAttribute(3, nameof(PropertyColumn<Person, string>.AggregateDefinition), new AggregateDefinition<Person> { Type = AggregateType.Count });
+        builder.CloseComponent();
+
+        builder.OpenComponent<PropertyColumn<Person, decimal>>(4);
+        builder.AddAttribute(5, nameof(PropertyColumn<Person, decimal>.Property), (Expression<Func<Person, decimal>>)(person => person.Salary));
+        builder.AddAttribute(6, nameof(PropertyColumn<Person, decimal>.Format), "C2");
+        builder.AddAttribute(7, nameof(PropertyColumn<Person, decimal>.Culture), CultureInfo.GetCultureInfo("en-US"));
+        builder.AddAttribute(8, nameof(PropertyColumn<Person, decimal>.AggregateDefinition), new AggregateDefinition<Person> { Type = AggregateType.Sum });
+        builder.CloseComponent();
+
+        builder.OpenComponent<PropertyColumn<Person, DateTime>>(9);
+        builder.AddAttribute(10, nameof(PropertyColumn<Person, DateTime>.Property), (Expression<Func<Person, DateTime>>)(person => person.Joined));
+        builder.AddAttribute(11, nameof(PropertyColumn<Person, DateTime>.Format), "yyyy-MM-dd");
+        builder.CloseComponent();
+    }
+
+    /// <summary>
+    /// XLSX export emits OpenXML formula elements in summary footer cells and applies cell styles.
+    /// </summary>
+    [Test]
+    public async Task XlsxExport_EmitsFormulasAndStylesInSummaryFooters()
+    {
+        var grid = Context.Render<VekDataGrid<Person>>(parameters => parameters
+            .Add(parameter => parameter.Items, People)
+            .Add(parameter => parameter.Columns, RenderColumnsWithAggregates));
+        await using var stream = new MemoryStream();
+        var options = new DataGridExportOptions
+        {
+            ApplyStyles = true,
+            ExportFormulas = true,
+            IncludeFooters = true,
+            HeaderFillColor = "#2563EB",
+            HeaderTextColor = "#FFFFFF"
+        };
+
+        await grid.Instance.ExportToXlsxAsync(stream, options);
+
+        stream.Position = 0;
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
+
+        // Verify styles part exists and is valid XML
+        var stylesEntry = archive.GetEntry("xl/styles.xml");
+        stylesEntry.Should().NotBeNull();
+        using (var stylesStream = stylesEntry!.Open())
+        {
+            var stylesDoc = XDocument.Load(stylesStream);
+            var stylesNs = (XNamespace)"http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+            stylesDoc.Descendants(stylesNs + "numFmt").Should().NotBeEmpty();
+            stylesDoc.Descendants(stylesNs + "xf").Should().NotBeEmpty();
+        }
+
+        // Verify worksheet content with formulas and cell styles
+        var worksheet = archive.GetEntry("xl/worksheets/sheet1.xml");
+        worksheet.Should().NotBeNull();
+        using var worksheetStream = worksheet!.Open();
+        var doc = XDocument.Load(worksheetStream);
+        var ns = (XNamespace)"http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+
+        // Footer formula for Salary column B should be SUM(B2:B3)
+        var formulaElements = doc.Descendants(ns + "f").Select(f => f.Value).ToArray();
+        formulaElements.Should().Contain("COUNTA(A2:A3)");
+        formulaElements.Should().Contain("SUM(B2:B3)");
+
+        // Numeric values should be written as <v> elements for calculated cells
+        var cellValues = doc.Descendants(ns + "v").Select(v => v.Value).ToArray();
+        cellValues.Should().Contain("12.5");
+        cellValues.Should().Contain("20");
+
+        // Footer cells should have style attribute (s) applied
+        var styledCells = doc.Descendants(ns + "c").Where(c => c.Attribute("s") is not null).ToArray();
+        styledCells.Should().NotBeEmpty();
+    }
+
+    /// <summary>
+    /// When ExportFormulas is false, evaluated footer aggregate values are written instead of formula tags.
+    /// </summary>
+    [Test]
+    public async Task XlsxExport_WhenExportFormulasFalse_EmitsEvaluatedValues()
+    {
+        var grid = Context.Render<VekDataGrid<Person>>(parameters => parameters
+            .Add(parameter => parameter.Items, People)
+            .Add(parameter => parameter.Columns, RenderColumnsWithAggregates));
+        await using var stream = new MemoryStream();
+        var options = new DataGridExportOptions
+        {
+            ApplyStyles = false,
+            ExportFormulas = false,
+            IncludeFooters = true
+        };
+
+        await grid.Instance.ExportToXlsxAsync(stream, options);
+
+        stream.Position = 0;
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
+        var worksheet = archive.GetEntry("xl/worksheets/sheet1.xml");
+        worksheet.Should().NotBeNull();
+        using var worksheetStream = worksheet!.Open();
+        var doc = XDocument.Load(worksheetStream);
+        var ns = (XNamespace)"http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+
+        // Formula tags should not be present
+        doc.Descendants(ns + "f").Should().BeEmpty();
+
+        // Footer text should be present in inline strings
+        var texts = doc.Descendants(ns + "t").Select(t => t.Value).ToArray();
+        texts.Should().Contain("2");
+        texts.Should().Contain("32.5");
+    }
 }
