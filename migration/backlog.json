@@ -275,11 +275,14 @@
       "title": "DataGrid Excel Formula and Computed Cell Styles Export",
       "module": "DataGrid",
       "priority": 21,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/021-datagrid-excel-formula-export.md",
       "dependencies": [
         "002"
-      ]
+      ],
+      "started_at": "2026-11-27T22:53:45Z",
+      "completed_at": "2026-11-29T19:15:30Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/188"
     },
     {
       "id": "022",
