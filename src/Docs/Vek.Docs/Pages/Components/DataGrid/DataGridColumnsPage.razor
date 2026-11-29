@@ -182,5 +182,17 @@
             </SectionContent>
         </DocsPageSection>
 
+        <DocsPageSection>
+            <SectionHeader Title="Sparkline and Micro-Chart Columns">
+                <Description>
+                    Use <CodeInline>&lt;SparklineColumn&gt;</CodeInline> to render compact, lightweight inline SVG charts directly in grid cells without external charting scripts.
+                    Supports <CodeInline>Line</CodeInline>, <CodeInline>Area</CodeInline>, <CodeInline>Bar</CodeInline>, and <CodeInline>WinLoss</CodeInline> micro-charts bound to an <CodeInline>IEnumerable&lt;double&gt;</CodeInline> data sequence, with min/max point marker highlights and accessible labeling.
+                </Description>
+            </SectionHeader>
+            <SectionContent DarkenBackground="true" Code="@nameof(DataGridSparklineColumnExample)" Block="true" FullWidth="true">
+                <DataGridSparklineColumnExample />
+            </SectionContent>
+        </DocsPageSection>
+
     </DocsPageContent>
 </DocsPage>

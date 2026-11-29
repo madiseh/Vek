@@ -4,9 +4,11 @@
 - **Feature ID**: 024
 - **Feature Slug**: datagrid-sparkline-column
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 24
 - **Dependencies**: []
+- **Pull Request**: https://github.com/madiseh/Vek/pull/190
+- **Completed At**: 2026-11-29T19:23:16Z
 
 ---
 
