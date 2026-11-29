@@ -4,9 +4,11 @@
 - **Feature ID**: 020
 - **Feature Slug**: datagrid-state-persistence
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 20
 - **Dependencies**: ["003", "005"]
+- **Pull Request**: https://github.com/madiseh/Vek/pull/189
+- **Completed At**: 2026-11-29T19:22:31Z
 
 ---
 
