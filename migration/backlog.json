@@ -262,12 +262,14 @@
       "title": "DataGrid Layout State Persistence (Save/Load JSON Settings)",
       "module": "DataGrid",
       "priority": 20,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/020-datagrid-state-persistence.md",
       "dependencies": [
         "003",
         "005"
-      ]
+      ],
+      "completed_at": "2026-11-29T19:22:31Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/189"
     },
     {
       "id": "021",

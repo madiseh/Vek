@@ -1791,6 +1791,30 @@ namespace Vek
         }
 
         /// <summary>
+        /// Sets the current page index.
+        /// </summary>
+        /// <param name="page">The zero-based page index.</param>
+        public async Task SetCurrentPageAsync(int page)
+        {
+            if (_currentPage == page)
+            {
+                return;
+            }
+
+            _currentPage = page;
+            StateHasChanged();
+            if (CurrentPageChanged.HasDelegate)
+            {
+                await CurrentPageChanged.InvokeAsync(_currentPage);
+            }
+
+            if (_isFirstRendered)
+            {
+                await InvokeAsync(InvokeServerLoadFunc);
+            }
+        }
+
+        /// <summary>
         /// Occurs when the <see cref="RowsPerPage"/> has changed.
         /// </summary>
         [Parameter]
@@ -5021,6 +5045,330 @@ namespace Vek
             _columnChooserAnchorId = null;
             StateHasChanged();
             return Task.CompletedTask;
+        }
+
+        /// <summary>
+        /// Captures and returns the current layout and state of this data grid as a serializable <see cref="DataGridPersistentState"/>.
+        /// </summary>
+        /// <returns>A new <see cref="DataGridPersistentState"/> containing column order, widths, visibility, pinning, sorting, filtering, and paging settings.</returns>
+        public Task<DataGridPersistentState> SaveLayoutStateAsync()
+        {
+            var state = new DataGridPersistentState
+            {
+                Version = 1,
+                CurrentPage = CurrentPage,
+                PageSize = RowsPerPage
+            };
+
+            for (var i = 0; i < RenderedColumns.Count; i++)
+            {
+                var col = RenderedColumns[i];
+                var colKey = !string.IsNullOrWhiteSpace(col.Identifier) ? col.Identifier : col.PropertyName;
+                state.Columns.Add(new DataGridColumnPersistentState
+                {
+                    Identifier = colKey,
+                    Title = col.Title,
+                    Width = col.WidthState.Value,
+                    Hidden = col.HiddenState.Value,
+                    OrderIndex = i,
+                    FixedStyle = col.EffectiveFixedStyle
+                });
+            }
+
+            foreach (var kvp in SortDefinitions.Values.OrderBy(s => s.Index))
+            {
+                state.Sorts.Add(new DataGridSortPersistentState
+                {
+                    PropertyName = kvp.SortBy,
+                    Direction = kvp.Descending ? SortDirection.Descending : SortDirection.Ascending,
+                    Index = kvp.Index
+                });
+            }
+
+            foreach (var filter in FilterDefinitions)
+            {
+                if (filter.Column is not null)
+                {
+                    var colKey = !string.IsNullOrWhiteSpace(filter.Column.Identifier) ? filter.Column.Identifier : filter.Column.PropertyName;
+                    var valStr = filter.Value is DataGridFilterRange range
+                        ? $"{range.From?.ToString()};{range.To?.ToString()}"
+                        : filter.Value?.ToString();
+
+                    state.Filters.Add(new DataGridFilterPersistentState
+                    {
+                        PropertyName = colKey,
+                        Title = filter.Title,
+                        Operator = filter.Operator,
+                        Value = valStr
+                    });
+                }
+            }
+
+            return Task.FromResult(state);
+        }
+
+        /// <summary>
+        /// Serializes and returns the current layout and state of this data grid as a JSON string.
+        /// </summary>
+        /// <returns>A JSON string containing the serialized grid layout state.</returns>
+        public async Task<string> SaveLayoutStateJsonAsync()
+        {
+            var state = await SaveLayoutStateAsync();
+            return DataGridStateSerializer.Serialize(state);
+        }
+
+        /// <summary>
+        /// Restores grid layout state (columns order, widths, visibility, pinning, sorting, filtering, and pagination) from a JSON string.
+        /// </summary>
+        /// <param name="json">The JSON payload containing the saved layout settings.</param>
+        public Task LoadLayoutStateAsync(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return Task.CompletedTask;
+            }
+
+            var state = DataGridStateSerializer.Deserialize(json);
+            if (state is null)
+            {
+                return Task.CompletedTask;
+            }
+
+            return LoadLayoutStateAsync(state);
+        }
+
+        /// <summary>
+        /// Restores grid layout state (columns order, widths, visibility, pinning, sorting, filtering, and pagination) from a <see cref="DataGridPersistentState"/> instance.
+        /// </summary>
+        /// <param name="state">The persistent layout state to restore.</param>
+        public async Task LoadLayoutStateAsync(DataGridPersistentState state)
+        {
+            ArgumentNullException.ThrowIfNull(state);
+
+            // 1. Column ordering, visibility, width, and pinning
+            if (state.Columns is { Count: > 0 })
+            {
+                var columnMap = new Dictionary<string, Column<T>>(StringComparer.OrdinalIgnoreCase);
+                foreach (var col in RenderedColumns)
+                {
+                    if (!string.IsNullOrWhiteSpace(col.Identifier) && !columnMap.ContainsKey(col.Identifier))
+                    {
+                        columnMap[col.Identifier] = col;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(col.PropertyName) && !columnMap.ContainsKey(col.PropertyName))
+                    {
+                        columnMap[col.PropertyName] = col;
+                    }
+                }
+
+                var orderedList = new List<Column<T>>();
+                var orderedStateItems = state.Columns.OrderBy(c => c.OrderIndex).ToList();
+
+                foreach (var colState in orderedStateItems)
+                {
+                    if (colState.Identifier is not null && columnMap.TryGetValue(colState.Identifier, out var col))
+                    {
+                        if (!orderedList.Contains(col))
+                        {
+                            orderedList.Add(col);
+                        }
+
+                        // Apply visibility
+                        if (col.HiddenState.Value != colState.Hidden)
+                        {
+                            await col.HiddenState.SetValueAsync(colState.Hidden);
+                        }
+
+                        // Apply width
+                        if (col.WidthState.Value != colState.Width)
+                        {
+                            await col.SetWidthAsync(colState.Width);
+                        }
+
+                        // Apply fixed style
+                        if (col.EffectiveFixedStyle != colState.FixedStyle)
+                        {
+                            await col.SetFixedStyleAsync(colState.FixedStyle);
+                        }
+                    }
+                }
+
+                // Preserve any columns present in the grid but missing from persisted state (schema evolution)
+                foreach (var col in RenderedColumns)
+                {
+                    if (!orderedList.Contains(col))
+                    {
+                        orderedList.Add(col);
+                    }
+                }
+
+                RenderedColumns.Clear();
+                RenderedColumns.AddRange(orderedList);
+                UpdateStickyColumnOffsets();
+            }
+
+            // 2. Sorting
+            SortDefinitions.Clear();
+            if (state.Sorts is { Count: > 0 })
+            {
+                var sortedItems = state.Sorts.OrderBy(s => s.Index).ToList();
+                for (var i = 0; i < sortedItems.Count; i++)
+                {
+                    var sortState = sortedItems[i];
+                    if (string.IsNullOrWhiteSpace(sortState.PropertyName) || sortState.Direction == SortDirection.None)
+                    {
+                        continue;
+                    }
+
+                    var targetCol = RenderedColumns.FirstOrDefault(c =>
+                        string.Equals(c.PropertyName, sortState.PropertyName, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(c.Identifier, sortState.PropertyName, StringComparison.OrdinalIgnoreCase));
+
+                    if (targetCol is not null && targetCol.PropertyName is not null)
+                    {
+                        var newDef = new SortDefinition<T>(
+                            targetCol.PropertyName,
+                            sortState.Direction == SortDirection.Descending,
+                            i,
+                            targetCol.GetLocalSortFunc(),
+                            targetCol.Comparer);
+
+                        SortDefinitions[targetCol.PropertyName] = newDef;
+                    }
+                }
+            }
+
+            await InvokeSortUpdates(SortDefinitions, null);
+
+            // 3. Filtering
+            FilterDefinitions.Clear();
+            if (state.Filters is { Count: > 0 })
+            {
+                foreach (var filterState in state.Filters)
+                {
+                    if (string.IsNullOrWhiteSpace(filterState.PropertyName))
+                    {
+                        continue;
+                    }
+
+                    var targetCol = RenderedColumns.FirstOrDefault(c =>
+                        string.Equals(c.PropertyName, filterState.PropertyName, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(c.Identifier, filterState.PropertyName, StringComparison.OrdinalIgnoreCase));
+
+                    if (targetCol is not null)
+                    {
+                        var filterDef = CreateFilterDefinitionInstance();
+                        filterDef.Column = targetCol;
+                        filterDef.Title = filterState.Title ?? targetCol.Title;
+                        filterDef.Operator = filterState.Operator;
+                        filterDef.Value = ParseFilterValue(targetCol.PropertyType, filterState.Value);
+
+                        FilterDefinitions.Add(filterDef);
+                    }
+                }
+            }
+
+            await NotifyFilterChangedAsync();
+
+            // 4. Pagination
+            if (state.PageSize > 0 && state.PageSize != RowsPerPage)
+            {
+                await SetRowsPerPageAsync(state.PageSize, resetPage: false);
+            }
+
+            if (state.CurrentPage >= 0 && state.CurrentPage != CurrentPage)
+            {
+                await SetCurrentPageAsync(state.CurrentPage);
+            }
+
+            // 5. Trigger refresh & group items
+            GroupItems();
+            if (HasServerData)
+            {
+                await InvokeServerLoadFunc();
+            }
+
+            StateHasChanged();
+        }
+
+        private static object? ParseFilterValue(Type? targetType, string? stringValue)
+        {
+            if (stringValue is null)
+            {
+                return null;
+            }
+
+            if (targetType is null)
+            {
+                return stringValue;
+            }
+
+            var underlyingType = Nullable.GetUnderlyingType(targetType) ?? targetType;
+
+            if (underlyingType == typeof(string))
+            {
+                return stringValue;
+            }
+
+            if (underlyingType == typeof(int) && int.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var intVal))
+            {
+                return intVal;
+            }
+
+            if (underlyingType == typeof(long) && long.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var longVal))
+            {
+                return longVal;
+            }
+
+            if (underlyingType == typeof(decimal) && decimal.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var decVal))
+            {
+                return decVal;
+            }
+
+            if (underlyingType == typeof(double) && double.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var dblVal))
+            {
+                return dblVal;
+            }
+
+            if (underlyingType == typeof(float) && float.TryParse(stringValue, NumberStyles.Any, CultureInfo.InvariantCulture, out var fltVal))
+            {
+                return fltVal;
+            }
+
+            if (underlyingType == typeof(bool) && bool.TryParse(stringValue, out var boolVal))
+            {
+                return boolVal;
+            }
+
+            if (underlyingType == typeof(DateTime) && DateTime.TryParse(stringValue, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dtVal))
+            {
+                return dtVal;
+            }
+
+            if (underlyingType == typeof(DateOnly) && DateOnly.TryParse(stringValue, CultureInfo.InvariantCulture, DateTimeStyles.None, out var doVal))
+            {
+                return doVal;
+            }
+
+            if (underlyingType == typeof(Guid) && Guid.TryParse(stringValue, out var guidVal))
+            {
+                return guidVal;
+            }
+
+            if (underlyingType.IsEnum)
+            {
+                try
+                {
+                    return Enum.Parse(underlyingType, stringValue, ignoreCase: true);
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+
+            return stringValue;
         }
 
         private bool _isFilterBuilderVisible;

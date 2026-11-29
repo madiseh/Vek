@@ -28,6 +28,7 @@ namespace Vek
     {
         private static readonly RenderFragment<CellContext<T>> EmptyChildContent = _ => builder => { };
         internal ParameterState<bool> HiddenState { get; }
+        internal ParameterState<string?> WidthState => _widthState;
         internal ParameterState<bool> GroupingState { get; }
         internal ParameterState<bool> _groupExpandedState;
         internal ParameterState<int> _groupByOrderState;
@@ -507,6 +508,15 @@ namespace Vek
         public Task SetFixedStyleAsync(DataGridFixedStyle fixedStyle)
         {
             return _fixedStyleState.SetValueAsync(fixedStyle);
+        }
+
+        /// <summary>
+        /// Sets the explicit width of this column.
+        /// </summary>
+        /// <param name="width">The target width string (e.g., "150px" or "20%").</param>
+        public Task SetWidthAsync(string? width)
+        {
+            return _widthState.SetValueAsync(width);
         }
 
         /// <summary>
