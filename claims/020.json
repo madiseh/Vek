@@ -1,9 +1,10 @@
 {
   "claimed_at": "2026-11-27T22:52:41Z",
   "feature_id": "020",
-  "last_heartbeat": "2026-11-29T19:10:26Z",
+  "last_heartbeat": "2026-11-29T19:22:38Z",
   "lease_expires_at": "2026-12-01T19:10:26Z",
   "owner": "batch-agent",
+  "released_at": "2026-11-29T19:22:38Z",
   "run_id": "batch-20261128-020",
-  "state": "claimed"
+  "state": "released"
 }
