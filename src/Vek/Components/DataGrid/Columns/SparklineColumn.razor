@@ -1,0 +1,30 @@
+@namespace Vek
+@typeparam T
+@inherits Column<T>
+
+@code {
+    /// <inheritdoc />
+    public override RenderFragment<CellContext<T>> GetCellTemplate() => context => builder =>
+    {
+        var data = ValuesFunc?.Invoke(context.Item);
+        var seq = 0;
+        SparklineSvgRenderer.RenderSparkline(
+            builder,
+            ref seq,
+            _sparklineTypeState.Value,
+            data,
+            _chartWidthState.Value,
+            _chartHeightState.Value,
+            _colorState.Value,
+            _fillColorState.Value,
+            _showMarkersState.Value,
+            _markerRadiusState.Value,
+            _minMarkerColorState.Value,
+            _maxMarkerColorState.Value,
+            _positiveColorState.Value,
+            _negativeColorState.Value,
+            _zeroColorState.Value,
+            _strokeWidthState.Value,
+            AriaLabelFunc?.Invoke(context.Item));
+    };
+}
