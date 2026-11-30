@@ -25,7 +25,7 @@
                 @RenderStepLabel(step, isActive)
             </button>
 
-            @if (Vertical && !(IsCompleted && CompletedContent is not null)) 
+            @if (IsVertical && !(IsCompleted && CompletedContent is not null)) 
             {
                 @StepContent(step)
             }
@@ -52,7 +52,7 @@
             @CompletedContent
         </div>
     }
-    else if (!Vertical && _activeStep is not null) {
+    else if (!IsVertical && _activeStep is not null) {
         @StepContent(_activeStep)
     }
 
@@ -166,7 +166,7 @@
             <div @attributes="@step.UserAttributes" id="@GetStepPanelId(step)" class="@step.Classname" style="@step.Styles" role="tabpanel" aria-labelledby="@GetStepButtonId(step)" tabindex="0">
                 @if (step.ChildContent is not null)
                 {
-                    if (Vertical)
+                    if (IsVertical)
                     {
                         <VekCollapse Expanded="step == ActiveStep">
                             @step.ChildContent

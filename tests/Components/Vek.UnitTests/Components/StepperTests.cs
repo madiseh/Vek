@@ -1116,5 +1116,19 @@ namespace Vek.UnitTests.Components
             act.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("step");
         }
 
+        [Test]
+        public void Orientation_HorizontalAndVertical_AppliesExpectedClasses()
+        {
+            var horizontal = Context.Render<VekStepper>(p => p
+                .Add(x => x.Orientation, StepperOrientation.Horizontal));
+            horizontal.Find(".vek-stepper").ClassList.Should().Contain("vek-stepper__horizontal");
+            horizontal.Find(".vek-stepper").ClassList.Should().NotContain("vek-stepper__vertical");
+
+            var vertical = Context.Render<VekStepper>(p => p
+                .Add(x => x.Orientation, StepperOrientation.Vertical));
+            vertical.Find(".vek-stepper").ClassList.Should().Contain("vek-stepper__vertical");
+            vertical.Find(".vek-stepper").ClassList.Should().NotContain("vek-stepper__horizontal");
+        }
+
     }
 }
