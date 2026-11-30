@@ -166,6 +166,18 @@
         border-top-width: 1px;
       }
     }
+
+    @media (max-width: $breakpoint-sm) {
+      > .vek-stepper-nav > .vek-step > .vek-step-label {
+        .vek-step-label-icon {
+          margin-inline-end: 0;
+        }
+
+        .vek-step-label-content {
+          display: none;
+        }
+      }
+    }
   }
 
   &.vek-stepper__vertical {

@@ -30,9 +30,9 @@ public partial class VekStepper : VekComponentBase
 
     protected string Classname =>
         new CssBuilder("vek-stepper")
-            .AddClass("vek-stepper__horizontal", !Vertical)
-            .AddClass("vek-stepper__vertical", Vertical)
-            .AddClass("vek-stepper__center-labels", CenterLabels && !Vertical)
+            .AddClass("vek-stepper__horizontal", !IsVertical)
+            .AddClass("vek-stepper__vertical", IsVertical)
+            .AddClass("vek-stepper__center-labels", CenterLabels && !IsVertical)
             .AddClass(Class)
             .Build();
 
@@ -63,7 +63,7 @@ public partial class VekStepper : VekComponentBase
             return null;
         }
 
-        if (Vertical)
+        if (IsVertical)
         {
             return GetStepPanelId(step);
         }
@@ -254,6 +254,18 @@ public partial class VekStepper : VekComponentBase
     [Parameter]
     [Category(CategoryTypes.Link.Appearance)]
     public bool ShowResetButton { get; set; }
+
+    private bool IsVertical => Orientation == StepperOrientation.Vertical || Vertical;
+
+    /// <summary>
+    /// The orientation of the stepper.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <see cref="StepperOrientation.Horizontal"/>.
+    /// </remarks>
+    [Parameter]
+    [Category(CategoryTypes.List.Appearance)]
+    public StepperOrientation Orientation { get; set; } = StepperOrientation.Horizontal;
 
     /// <summary>
     /// Renders steps vertically.
