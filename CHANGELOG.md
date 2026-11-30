@@ -3,6 +3,32 @@
 All notable changes to Vek will be documented here.
 For GitHub Releases and downloadable packages, see the [Releases page](https://github.com/madiseh/Vek/releases).
 
+## [v1.5.1] - 2026-12-01
+
+> Vek v1.5.1 adds Excel formula export, saved DataGrid layouts, sparkline columns, AvatarGroup, and responsive Stepper orientations.
+
+### Component Features and Fixes
+- **DataGrid:** Export summary and computed columns as native Excel formulas with cell formatting. ([PR #188](https://github.com/madiseh/Vek/pull/188))
+- **DataGrid:** Save and restore layout settings as JSON. ([PR #189](https://github.com/madiseh/Vek/pull/189))
+- **DataGrid:** Render line, area, bar, and win/loss sparklines inside cells. ([PR #190](https://github.com/madiseh/Vek/pull/190))
+- **Avatar:** Add overlapping avatar groups with an overflow counter. ([PR #191](https://github.com/madiseh/Vek/pull/191))
+- **Stepper:** Add horizontal and vertical orientations with responsive step collapse. ([PR #192](https://github.com/madiseh/Vek/pull/192))
+
+### Feature Screenshots
+![Vek v1.5.1 feature screenshots](https://github.com/madiseh/Vek/releases/download/v1.5.1/release-slideshow.gif)
+
+1. DataGrid Excel formula export - [PR #188](https://github.com/madiseh/Vek/pull/188)
+2. Saved DataGrid layout settings - [PR #189](https://github.com/madiseh/Vek/pull/189)
+3. DataGrid sparkline columns - [PR #190](https://github.com/madiseh/Vek/pull/190)
+
+### Contributors
+- [@madiseh](https://github.com/madiseh) - [PR #188](https://github.com/madiseh/Vek/pull/188), [#189](https://github.com/madiseh/Vek/pull/189), [#190](https://github.com/madiseh/Vek/pull/190), [#191](https://github.com/madiseh/Vek/pull/191), [#192](https://github.com/madiseh/Vek/pull/192)
+
+### Test Results
+Test counts, the verified workflow run, and the JUnit download will be added after CI completes for the release source commit.
+
+**Full Changelog**: https://github.com/madiseh/Vek/compare/v1.5.0...v1.5.1
+
 ## [v1.5.0] - 2026-11-28
 
 > Vek v1.5.0 adds five DataGrid capabilities, global and scoped keyboard shortcuts, a more accessible modal dialog, and a visual ColorPicker with HSV support.
