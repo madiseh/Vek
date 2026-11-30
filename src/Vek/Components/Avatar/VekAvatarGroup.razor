@@ -1,7 +1,7 @@
 ﻿@namespace Vek
 @inherits VekComponentBase
 
-<div role="group" @attributes="UserAttributes" class="@Classname" style="@Style">
+<div role="group" aria-label="@Label" @attributes="UserAttributes" class="@Classname" style="@Style">
     <CascadingValue Value="this" IsFixed="true">
         @ChildContent
     </CascadingValue>
@@ -13,7 +13,7 @@
         }
         else
         {
-           <VekAvatar Class="@MaxAvatarClassname" Color="@MaxColor" Size="@MaxSize" Variant="@MaxVariant" Rounded="@MaxRounded" Square="@MaxSquare" Elevation="@MaxElevation">
+           <VekAvatar Class="@MaxAvatarClassname" Color="@MaxColor" Size="@MaxSize" Variant="@MaxVariant" Rounded="@MaxRounded" Square="@MaxSquare" Elevation="@MaxElevation" aria-label="@($"+{_avatars.Count - Max} more members")">
                 @($"+{_avatars.Count - Max}")
            </VekAvatar>
         }

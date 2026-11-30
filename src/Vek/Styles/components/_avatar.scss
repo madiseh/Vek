@@ -99,6 +99,19 @@
     margin-inline-start: 0px !important;
   }
 
+  &.vek-avatar-group-hover-elevation {
+    .vek-avatar {
+      transition: z-index 0s, transform var(--vek-transition-duration, 150ms) ease;
+
+      &:hover,
+      &:focus-visible {
+        z-index: 100 !important;
+        transform: translateY(-2px) scale(1.05);
+        outline-offset: 2px;
+      }
+    }
+  }
+
   &.vek-avatar-group-outlined {
     &.vek-avatar-group-outlined-transparent {
       .vek-avatar:not(.vek-avatar-outlined) {
