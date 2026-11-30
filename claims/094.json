@@ -1,9 +1,10 @@
 {
   "claimed_at": "2026-11-30T08:50:30Z",
   "feature_id": "094",
-  "last_heartbeat": "2026-11-30T08:50:30Z",
+  "last_heartbeat": "2026-11-30T09:40:09Z",
   "lease_expires_at": "2026-12-02T08:50:30Z",
   "owner": "antigravity",
+  "released_at": "2026-11-30T09:40:09Z",
   "run_id": "batch-2026-1130-002",
-  "state": "claimed"
+  "state": "released"
 }
