@@ -6,7 +6,7 @@ using Vek.Utilities;
 namespace Vek
 {
     /// <summary>
-    /// Represents a grouping of multiple <see cref="VekAvatar"/> components.
+    /// Represents a grouping of multiple <see cref="VekAvatar"/> components stacked in an overlapping facepile layout.
     /// </summary>
     /// <seealso cref="VekAvatar" />
     partial class VekAvatarGroup : VekComponentBase
@@ -16,6 +16,7 @@ namespace Vek
         protected string Classname => new CssBuilder("vek-avatar-group")
             .AddClass($"vek-avatar-group-outlined", Outlined)
             .AddClass($"vek-avatar-group-outlined-{OutlineColor.ToStringFast(true)}", Outlined)
+            .AddClass("vek-avatar-group-hover-elevation", HoverElevation)
             .AddClass(Class)
             .Build();
 
@@ -50,6 +51,28 @@ namespace Vek
         [Parameter]
         [Category(CategoryTypes.AvatarGroup.Appearance)]
         public Color OutlineColor { get; set; } = Color.Surface;
+
+        /// <summary>
+        /// Raises the hovered avatar above its peers by increasing its z-index on pointer enter.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>true</c>. When <c>true</c>, a CSS modifier class is applied so the focused
+        /// avatar visually lifts above the overlapping stack on hover and focus.
+        /// </remarks>
+        [Parameter]
+        [Category(CategoryTypes.AvatarGroup.Behavior)]
+        public bool HoverElevation { get; set; } = true;
+
+        /// <summary>
+        /// An accessible label that describes the group of avatars.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>null</c>. When provided, it is applied as <c>aria-label</c> on the group container so
+        /// assistive technologies can announce the group's purpose.
+        /// </remarks>
+        [Parameter]
+        [Category(CategoryTypes.AvatarGroup.Behavior)]
+        public string? Label { get; set; }
 
         /// <summary>
         /// The size of the drop shadow when the number of avatars exceeds <see cref="Max"/>.
@@ -158,6 +181,10 @@ namespace Vek
                 .Attach();
             registerScope.RegisterParameter<int>(nameof(Max))
                 .WithParameter(() => Max)
+                .WithChangeHandler(() => _childrenNeedUpdates = true)
+                .Attach();
+            registerScope.RegisterParameter<bool>(nameof(HoverElevation))
+                .WithParameter(() => HoverElevation)
                 .WithChangeHandler(() => _childrenNeedUpdates = true)
                 .Attach();
         }

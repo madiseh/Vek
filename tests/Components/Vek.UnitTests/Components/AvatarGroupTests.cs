@@ -163,5 +163,45 @@ namespace Vek.UnitTests.Components
 
             comp.FindComponent<VekAvatarGroup>().FindAll(".vek-avatar-group-max-avatar").Should().HaveCount(0);
         }
+
+        [Test]
+        public void AvatarGroup_AccessibilityAndHoverElevation()
+        {
+            var comp = Context.Render<VekAvatarGroup>(parameters => parameters
+                .Add(p => p.Max, 2)
+                .Add(p => p.Label, "Project team")
+                .Add(p => p.HoverElevation, true)
+                .AddChildContent(builder =>
+                {
+                    builder.OpenComponent<VekAvatar>(0);
+                    builder.AddAttribute(1, "ChildContent", (Microsoft.AspNetCore.Components.RenderFragment)(b => b.AddContent(0, "A")));
+                    builder.CloseComponent();
+                    builder.OpenComponent<VekAvatar>(2);
+                    builder.AddAttribute(3, "ChildContent", (Microsoft.AspNetCore.Components.RenderFragment)(b => b.AddContent(0, "B")));
+                    builder.CloseComponent();
+                    builder.OpenComponent<VekAvatar>(4);
+                    builder.AddAttribute(5, "ChildContent", (Microsoft.AspNetCore.Components.RenderFragment)(b => b.AddContent(0, "C")));
+                    builder.CloseComponent();
+                }));
+
+            var groupElement = comp.Find(".vek-avatar-group");
+            groupElement.GetAttribute("role").Should().Be("group");
+            groupElement.GetAttribute("aria-label").Should().Be("Project team");
+            groupElement.ClassList.Should().Contain("vek-avatar-group-hover-elevation");
+
+            var maxAvatar = comp.Find(".vek-avatar-group-max-avatar");
+            maxAvatar.GetAttribute("aria-label").Should().Be("+1 more members");
+            maxAvatar.TextContent.Trim().Should().Be("+1");
+        }
+
+        [Test]
+        public void AvatarGroup_HoverElevationDisabled_OmitsClass()
+        {
+            var comp = Context.Render<VekAvatarGroup>(parameters => parameters
+                .Add(p => p.HoverElevation, false));
+
+            var groupElement = comp.Find(".vek-avatar-group");
+            groupElement.ClassList.Should().NotContain("vek-avatar-group-hover-elevation");
+        }
     }
 }

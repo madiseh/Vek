@@ -1217,9 +1217,10 @@
       "title": "AvatarGroup Overlapping Facepile Stack with +N Excess Member Counter",
       "module": "Avatar",
       "priority": 94,
-      "status": "ready",
+      "status": "in_progress",
       "specification": "specifications/094-avatar-group-stack-and-overflow-counter.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-30T08:51:03Z"
     },
     {
       "id": "095",
