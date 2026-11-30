@@ -25,7 +25,14 @@ For GitHub Releases and downloadable packages, see the [Releases page](https://g
 - [@madiseh](https://github.com/madiseh) - [PR #188](https://github.com/madiseh/Vek/pull/188), [#189](https://github.com/madiseh/Vek/pull/189), [#190](https://github.com/madiseh/Vek/pull/190), [#191](https://github.com/madiseh/Vek/pull/191), [#192](https://github.com/madiseh/Vek/pull/192)
 
 ### Test Results
-Test counts, the verified workflow run, and the JUnit download will be added after CI completes for the release source commit.
+Source commit: `33cb73b5fcc331c189143a53a1c380fddd234a9b`.
+CI workflow run: [46522762460](https://github.com/madiseh/Vek/actions/runs/46522762460).
+- Total: 8,884 - 8,882 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests`: 6,889 total - 6,887 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests.Docs`: 1,602 total - 1,602 passed, 0 failed, 0 skipped.
+- `Vek.UnitTests.Analyzers`: 391 total - 391 passed, 0 failed, 0 skipped.
+- `Vek.ArchitectureTests`: 2 total - 2 passed, 0 failed, 0 skipped.
+- [Download verified JUnit reports](https://github.com/madiseh/Vek/releases/download/v1.5.1/test-results-v1.5.1.zip).
 
 **Full Changelog**: https://github.com/madiseh/Vek/compare/v1.5.0...v1.5.1
 
