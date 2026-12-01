@@ -1,0 +1,130 @@
+@namespace Vek
+@using System.Globalization
+@typeparam T
+
+@if (_items.Count > 0)
+{
+    <input type="search" @bind="_searchText" @bind:event="oninput" placeholder="Search values" class="header-filter-search" />
+    <div class="header-filter-values" role="group" aria-label="@Column.Title">
+        @if (DateItems.Count != 0)
+        {
+            <div role="tree" aria-label="@($"{Column.Title} dates")">
+                @foreach (var year in DateItems.GroupBy(item => GetDate(item.Value)!.Value.Year).OrderBy(group => group.Key))
+                {
+                    <div role="treeitem" aria-level="1" aria-expanded="true">
+                        <span>@year.Key</span>
+                        <div role="group">
+                            @foreach (var month in year.GroupBy(item => GetDate(item.Value)!.Value.Month).OrderBy(group => group.Key))
+                            {
+                                <div role="treeitem" aria-level="2" aria-expanded="true">
+                                    <span>@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month.Key)</span>
+                                    <div role="group">
+                                        @foreach (var item in month.OrderBy(item => GetDate(item.Value)!.Value.Day))
+                                        {
+                                            <div role="treeitem" aria-level="3">
+                                                <VekCheckBox T="bool" Value="@item.Selected" ValueChanged="@(value => SetSelectedAsync(item, value))" Label="@GetDate(item.Value)!.Value.Day.ToString(CultureInfo.CurrentCulture)" Dense="true" />
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        @foreach (var item in NonDateItems)
+        {
+            <VekCheckBox T="bool" Value="@item.Selected" ValueChanged="@(value => SetSelectedAsync(item, value))" Label="@item.Text" Dense="true" />
+        }
+    </div>
+}
+
+@code {
+    private readonly List<DataGridFilterItem> _items = [];
+    private IEnumerable<T>? _itemsSource;
+    private Column<T>? _itemsColumn;
+    private string _searchText = string.Empty;
+
+    /// <summary>
+    /// Supplies the rows used to calculate the distinct values.
+    /// </summary>
+    [Parameter]
+    [Category(CategoryTypes.DataGrid.Behavior)]
+    public VekDataGrid<T> DataGrid { get; set; } = null!;
+
+    /// <summary>
+    /// Supplies the column whose values can be selected.
+    /// </summary>
+    [Parameter]
+    [Category(CategoryTypes.DataGrid.Behavior)]
+    public Column<T> Column { get; set; } = null!;
+
+    /// <summary>
+    /// Receives the filter definition updated by the checklist.
+    /// </summary>
+    [Parameter]
+    [Category(CategoryTypes.DataGrid.Behavior)]
+    public IFilterDefinition<T> FilterDefinition { get; set; } = null!;
+
+    private IEnumerable<DataGridFilterItem> FilteredItems => _items.Where(item => string.IsNullOrWhiteSpace(_searchText) || item.Text.Contains(_searchText, StringComparison.CurrentCultureIgnoreCase));
+
+    private IReadOnlyList<DataGridFilterItem> DateItems => FilteredItems.Where(item => GetDate(item.Value) is not null).ToList();
+
+    private IEnumerable<DataGridFilterItem> NonDateItems => FilteredItems.Where(item => GetDate(item.Value) is null);
+
+    protected override void OnParametersSet()
+    {
+        var source = DataGrid.HasServerData ? DataGrid.ServerItems : DataGrid.Items;
+        if (ReferenceEquals(source, _itemsSource) && ReferenceEquals(Column, _itemsColumn))
+        {
+            return;
+        }
+
+        _itemsSource = source;
+        _itemsColumn = Column;
+        _items.Clear();
+
+        var selectedValues = FilterDefinition.Value as object[];
+        foreach (var value in (source ?? Enumerable.Empty<T>()).Select(Column.PropertyFunc).Distinct().OrderBy(FormatValue, StringComparer.CurrentCulture))
+        {
+            _items.Add(new DataGridFilterItem(value, FormatValue(value))
+            {
+                Selected = selectedValues?.Contains(value) == true
+            });
+        }
+    }
+
+
+    private Task SetSelectedAsync(DataGridFilterItem item, bool selected)
+    {
+        item.Selected = selected;
+        var selectedValues = _items.Where(candidate => candidate.Selected).Select(candidate => candidate.Value).ToArray();
+        FilterDefinition.Value = selectedValues.Length == 0 ? null : selectedValues;
+
+        if (FilterDefinition is FilterDefinition<T> filterDefinition)
+        {
+            filterDefinition.FilterFunction = selectedValues.Length == 0
+                ? null
+                : row => selectedValues.Contains(Column.PropertyFunc(row));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static string FormatValue(object? value) => value switch
+    {
+        null => "(Blank)",
+        DateTime dateTime => dateTime.ToString("yyyy / MMMM / dd", CultureInfo.CurrentCulture),
+        DateOnly dateOnly => dateOnly.ToString("yyyy / MMMM / dd", CultureInfo.CurrentCulture),
+        IFormattable formattable => formattable.ToString(null, CultureInfo.CurrentCulture),
+        _ => value.ToString() ?? string.Empty
+    };
+
+    private static DateOnly? GetDate(object? value) => value switch
+    {
+        DateTime dateTime => DateOnly.FromDateTime(dateTime),
+        DateOnly dateOnly => dateOnly,
+        _ => null
+    };
+}

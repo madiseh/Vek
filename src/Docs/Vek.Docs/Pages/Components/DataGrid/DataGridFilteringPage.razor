@@ -39,6 +39,17 @@
             </DocsPageSection>
 
             <DocsPageSection>
+                <SectionHeader Title="Header value checklist">
+                    <Description>
+                        In <CodeInline>DataGridFilterMode.ColumnFilterMenu</CodeInline>, a column header filter shows a searchable list of distinct values. Select one or more values and choose Filter to apply the selection. Date values use a year, month, and day display order.
+                    </Description>
+                </SectionHeader>
+                <SectionContent DarkenBackground="true" Code="@nameof(DataGridAdvancedFilteringExample)" ShowCode="false" Block="true" FullWidth="true">
+                    <DataGridAdvancedFilteringExample />
+                </SectionContent>
+            </DocsPageSection>
+
+            <DocsPageSection>
                 <SectionHeader Title="Simple FilterTemplate">
                     <Description>
                         In <CodeInline>DataGridFilterMode.Simple</CodeInline>, you can keep the built-in simple filter panel and customize a column with <CodeInline>&lt;Column&gt;.&lt;FilterTemplate&gt;</CodeInline>, or replace the panel with <CodeInline>&lt;VekDataGrid&gt;.&lt;FilterTemplate&gt;</CodeInline>. This example uses a toggle to switch between those two approaches.

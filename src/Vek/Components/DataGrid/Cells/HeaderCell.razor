@@ -179,6 +179,7 @@ else if (Column != null && !Column.HiddenState.Value)
                     {
                         <VekGrid>
                             <VekItem xs="12">
+                                <DataGridHeaderFilterPopup T="T" DataGrid="DataGrid" Column="Column" FilterDefinition="Column.FilterContext.FilterDefinition!" />
                                 @DataGrid?.Filter(Column.FilterContext.FilterDefinition!, Column)
                             </VekItem>
                             <VekItem xs="12" Class="d-flex justify-end">

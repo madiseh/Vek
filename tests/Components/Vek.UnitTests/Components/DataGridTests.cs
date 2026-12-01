@@ -5403,6 +5403,28 @@ namespace Vek.UnitTests.Components
             dataGrid.FindAll("tbody tr").Count.Should().Be(0);
         }
 
+        /// <summary>
+        /// Selecting a distinct header checklist value filters the column after it is applied.
+        /// </summary>
+        [Test]
+        public async Task DataGridColumnPopupFilteringHeaderChecklistAppliesSelection()
+        {
+            var comp = Context.Render<DataGridColumnPopupFilteringTest>();
+            var dataGrid = comp.FindComponent<VekDataGrid<DataGridColumnPopupFilteringTest.Model>>();
+
+            await comp.Find(".filter-button").ClickAsync();
+            var checkbox = comp.FindComponents<VekCheckBox<bool>>().First();
+            await comp.InvokeAsync(() => checkbox.Instance.ValueChanged.InvokeAsync(true));
+            await comp.Find(".apply-filter-button").ClickAsync();
+
+            await comp.WaitForAssertionAsync(() =>
+            {
+                dataGrid.Instance.FilterDefinitions.Should().ContainSingle();
+                dataGrid.FindAll("tbody tr").Should().ContainSingle();
+                dataGrid.Find("tbody tr td").TextContent.Should().Be("Alicia");
+            });
+        }
+
         [Test]
         public async Task DataGridColumnPopupFilteringEnterAppliesFilter()
         {
