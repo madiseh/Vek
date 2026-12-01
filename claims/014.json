@@ -1,9 +1,9 @@
 {
-  "claimed_at": "2026-11-26T11:40:14Z",
+  "claimed_at": "2026-12-01T05:29:29Z",
   "feature_id": "014",
-  "last_heartbeat": "2026-11-26T15:30:38Z",
-  "lease_expires_at": "2026-11-28T15:30:38Z",
+  "last_heartbeat": "2026-12-01T05:29:29Z",
+  "lease_expires_at": "2026-12-03T05:29:29Z",
   "owner": "codex-root",
-  "run_id": "batch-20261126-014",
-  "state": "blocked"
+  "run_id": "batch-20261201-014",
+  "state": "claimed"
 }
