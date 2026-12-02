@@ -183,12 +183,13 @@
       "title": "DataGrid Column Header Excel-Style Popup Filter Menu",
       "module": "DataGrid",
       "priority": 14,
-      "status": "in_progress",
+      "status": "completed",
       "specification": "specifications/014-datagrid-column-header-filter-button.md",
       "dependencies": [
         "004"
       ],
-      "started_at": "2026-11-26T11:41:17Z"
+      "completed_at": "2026-11-25T11:39:04Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/174"
     },
     {
       "id": "015",
@@ -222,9 +223,12 @@
       "title": "DataGrid Master-Detail Auto-Collapse and Cascade Expand Control",
       "module": "DataGrid",
       "priority": 17,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/017-datagrid-master-detail-auto-collapse.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T22:24:53Z",
+      "completed_at": "2026-11-27T23:19:07Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/183"
     },
     {
       "id": "018",
@@ -232,9 +236,12 @@
       "title": "DataGrid Horizontal Column Virtualization for Ultra-Wide Grids",
       "module": "DataGrid",
       "priority": 18,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/018-datagrid-column-virtualization.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T22:57:19Z",
+      "completed_at": "2026-11-28T07:00:18Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/186"
     },
     {
       "id": "019",
@@ -242,9 +249,12 @@
       "title": "DataGrid Inline Create Row and Top/Bottom Insertion Mode",
       "module": "DataGrid",
       "priority": 19,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/019-datagrid-inline-create-row.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T23:06:19Z",
+      "completed_at": "2026-11-28T06:48:52Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/184"
     },
     {
       "id": "020",
@@ -252,12 +262,14 @@
       "title": "DataGrid Layout State Persistence (Save/Load JSON Settings)",
       "module": "DataGrid",
       "priority": 20,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/020-datagrid-state-persistence.md",
       "dependencies": [
         "003",
         "005"
-      ]
+      ],
+      "completed_at": "2026-11-29T19:22:31Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/189"
     },
     {
       "id": "021",
@@ -265,11 +277,14 @@
       "title": "DataGrid Excel Formula and Computed Cell Styles Export",
       "module": "DataGrid",
       "priority": 21,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/021-datagrid-excel-formula-export.md",
       "dependencies": [
         "002"
-      ]
+      ],
+      "started_at": "2026-11-27T22:53:45Z",
+      "completed_at": "2026-11-29T19:15:30Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/188"
     },
     {
       "id": "022",
@@ -277,7 +292,7 @@
       "title": "DataGrid Built-in Edit Row Validation Summary Integration",
       "module": "DataGrid",
       "priority": 22,
-      "status": "backlog",
+      "status": "ready",
       "specification": "specifications/022-datagrid-validation-summary-integration.md",
       "dependencies": [
         "019"
@@ -289,9 +304,12 @@
       "title": "DataGrid Conditional Cell Display Template Selector",
       "module": "DataGrid",
       "priority": 23,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/023-datagrid-cell-display-template-selector.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T23:01:21Z",
+      "completed_at": "2026-11-28T06:49:17Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/185"
     },
     {
       "id": "024",
@@ -299,9 +317,11 @@
       "title": "DataGrid Built-in Sparkline and Micro-Chart Column",
       "module": "DataGrid",
       "priority": 24,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/024-datagrid-sparkline-column.md",
-      "dependencies": []
+      "dependencies": [],
+      "completed_at": "2026-11-29T19:23:16Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/190"
     },
     {
       "id": "025",
@@ -319,11 +339,14 @@
       "title": "DataGrid Native Clipboard Copy (Selected Rows/Cells to TSV/CSV)",
       "module": "DataGrid",
       "priority": 26,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/026-datagrid-copy-to-clipboard.md",
       "dependencies": [
         "008"
-      ]
+      ],
+      "started_at": "2026-11-28T06:52:22Z",
+      "completed_at": "2026-11-28T07:13:59Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/187"
     },
     {
       "id": "027",
@@ -882,9 +905,11 @@
       "title": "Dialog Configurable Entrance Animations and Slide-In Sheet Position",
       "module": "Dialog",
       "priority": 70,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/070-dialog-animation-transitions-and-drawer-sheet.md",
-      "dependencies": []
+      "dependencies": [],
+      "completed_at": "2026-11-25T11:23:09Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/172"
     },
     {
       "id": "071",
@@ -892,9 +917,12 @@
       "title": "Dialog W3C Modal Focus Trap and Escape Key Interception",
       "module": "Dialog",
       "priority": 71,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/071-dialog-focus-trap-and-escape-key-handling.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T22:10:15Z",
+      "completed_at": "2026-11-27T22:43:08Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/180"
     },
     {
       "id": "072",
@@ -1112,9 +1140,11 @@
       "title": "Drawer Mobile Edge-Swipe Touch Gestures and Backdrop Tap Dismiss",
       "module": "Drawer",
       "priority": 88,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/088-drawer-swipe-gesture-and-backdrop-dismiss.md",
-      "dependencies": []
+      "dependencies": [],
+      "completed_at": "2026-11-25T11:27:21Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/173"
     },
     {
       "id": "089",
@@ -1187,9 +1217,10 @@
       "title": "AvatarGroup Overlapping Facepile Stack with +N Excess Member Counter",
       "module": "Avatar",
       "priority": 94,
-      "status": "ready",
+      "status": "in_progress",
       "specification": "specifications/094-avatar-group-stack-and-overflow-counter.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-30T08:51:03Z"
     },
     {
       "id": "095",
@@ -1244,9 +1275,12 @@
       "title": "ColorPicker Visual Spectrum Canvas, Alpha Slider, and Swatch Palette Presets",
       "module": "ColorPicker",
       "priority": 99,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/099-colorpicker-rgba-hex-hsv-and-palette-presets.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T22:10:16Z",
+      "completed_at": "2026-11-27T22:43:32Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/181"
     },
     {
       "id": "100",
@@ -1254,9 +1288,12 @@
       "title": "Hotkey Global and Scoped Shortcut Binding Manager with Chord Key Sequences",
       "module": "Hotkey",
       "priority": 100,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/100-hotkey-global-and-scoped-keyboard-shortcuts.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-11-27T22:10:17Z",
+      "completed_at": "2026-11-27T22:43:56Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/182"
     }
   ]
 }

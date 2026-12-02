@@ -3,6 +3,116 @@
 All notable changes to Vek will be documented here.
 For GitHub Releases and downloadable packages, see the [Releases page](https://github.com/madiseh/Vek/releases).
 
+## [v1.5.1] - 2026-12-01
+
+> Vek v1.5.1 adds Excel formula export, saved DataGrid layouts, sparkline columns, AvatarGroup, and responsive Stepper orientations.
+
+### Component Features and Fixes
+- **DataGrid:** Export summary and computed columns as native Excel formulas with cell formatting. ([PR #188](https://github.com/madiseh/Vek/pull/188))
+- **DataGrid:** Save and restore layout settings as JSON. ([PR #189](https://github.com/madiseh/Vek/pull/189))
+- **DataGrid:** Render line, area, bar, and win/loss sparklines inside cells. ([PR #190](https://github.com/madiseh/Vek/pull/190))
+- **Avatar:** Add overlapping avatar groups with an overflow counter. ([PR #191](https://github.com/madiseh/Vek/pull/191))
+- **Stepper:** Add horizontal and vertical orientations with responsive step collapse. ([PR #192](https://github.com/madiseh/Vek/pull/192))
+
+### Feature Screenshots
+![Vek v1.5.1 feature screenshots](https://github.com/madiseh/Vek/releases/download/v1.5.1/release-slideshow.gif)
+
+1. DataGrid Excel formula export - [PR #188](https://github.com/madiseh/Vek/pull/188)
+2. Saved DataGrid layout settings - [PR #189](https://github.com/madiseh/Vek/pull/189)
+3. DataGrid sparkline columns - [PR #190](https://github.com/madiseh/Vek/pull/190)
+
+### Contributors
+- [@madiseh](https://github.com/madiseh) - [PR #188](https://github.com/madiseh/Vek/pull/188), [#189](https://github.com/madiseh/Vek/pull/189), [#190](https://github.com/madiseh/Vek/pull/190), [#191](https://github.com/madiseh/Vek/pull/191), [#192](https://github.com/madiseh/Vek/pull/192)
+
+### Test Results
+Source commit: `17b1e2886b9c26bbc6f93f0efa47859fea52d095`.
+CI workflow run: [46524855173](https://github.com/madiseh/Vek/actions/runs/46524855173).
+- Total: 8,884 - 8,882 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests`: 6,889 total - 6,887 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests.Docs`: 1,602 total - 1,602 passed, 0 failed, 0 skipped.
+- `Vek.UnitTests.Analyzers`: 391 total - 391 passed, 0 failed, 0 skipped.
+- `Vek.ArchitectureTests`: 2 total - 2 passed, 0 failed, 0 skipped.
+- [Download verified JUnit reports](https://github.com/madiseh/Vek/releases/download/v1.5.1/test-results-v1.5.1.zip).
+
+**Full Changelog**: https://github.com/madiseh/Vek/compare/v1.5.0...v1.5.1
+
+## [v1.5.0] - 2026-11-28
+
+> Vek v1.5.0 adds five DataGrid capabilities, global and scoped keyboard shortcuts, a more accessible modal dialog, and a visual ColorPicker with HSV support.
+
+### Component Features and Fixes
+- **DataGrid:** Add detail-row auto-collapse controls, inline row creation with top or bottom insertion, conditional cell templates, horizontal column virtualization, and native clipboard copy for selected rows and cells. ([PR #183](https://github.com/madiseh/Vek/pull/183), [PR #184](https://github.com/madiseh/Vek/pull/184), [PR #185](https://github.com/madiseh/Vek/pull/185), [PR #186](https://github.com/madiseh/Vek/pull/186), [PR #187](https://github.com/madiseh/Vek/pull/187))
+- **Hotkey:** Add global and scoped shortcuts with multi-key chord sequences. ([PR #182](https://github.com/madiseh/Vek/pull/182))
+- **ColorPicker:** Add an HSV mode, visual spectrum, alpha slider, and customizable swatches. ([PR #181](https://github.com/madiseh/Vek/pull/181))
+- **Dialog:** Add modal focus trapping, Escape and backdrop handling, and focus restoration. ([PR #180](https://github.com/madiseh/Vek/pull/180))
+- **Documentation:** Improve API URL canonicalization, crawlable API links, and sitemap metadata. ([PR #179](https://github.com/madiseh/Vek/pull/179))
+
+### Feature Screenshots
+![Vek v1.5.0 feature screenshots](https://github.com/madiseh/Vek/releases/download/v1.5.0/release-slideshow.gif)
+
+1. Modal focus trap and dismissal - [PR #180](https://github.com/madiseh/Vek/pull/180)
+2. ColorPicker with HSV mode - [PR #181](https://github.com/madiseh/Vek/pull/181)
+3. Color spectrum and swatches - [PR #181](https://github.com/madiseh/Vek/pull/181)
+4. Triggered keyboard chord sequence - [PR #182](https://github.com/madiseh/Vek/pull/182)
+5. DataGrid detail rows - [PR #183](https://github.com/madiseh/Vek/pull/183)
+6. DataGrid detail-row auto-collapse - [PR #183](https://github.com/madiseh/Vek/pull/183)
+7. DataGrid inline row creation - [PR #184](https://github.com/madiseh/Vek/pull/184)
+8. DataGrid new-row insertion - [PR #184](https://github.com/madiseh/Vek/pull/184)
+9. Conditional DataGrid cell templates - [PR #185](https://github.com/madiseh/Vek/pull/185)
+10. DataGrid column virtualization - [PR #186](https://github.com/madiseh/Vek/pull/186)
+11. Scrolled virtualized columns - [PR #186](https://github.com/madiseh/Vek/pull/186)
+12. DataGrid clipboard copy example - [PR #187](https://github.com/madiseh/Vek/pull/187)
+
+### Contributors
+- [@madiseh](https://github.com/madiseh) - [PR #176](https://github.com/madiseh/Vek/pull/176), [#177](https://github.com/madiseh/Vek/pull/177), [#178](https://github.com/madiseh/Vek/pull/178), [#179](https://github.com/madiseh/Vek/pull/179), [#180](https://github.com/madiseh/Vek/pull/180), [#181](https://github.com/madiseh/Vek/pull/181), [#182](https://github.com/madiseh/Vek/pull/182), [#183](https://github.com/madiseh/Vek/pull/183), [#184](https://github.com/madiseh/Vek/pull/184), [#185](https://github.com/madiseh/Vek/pull/185), [#186](https://github.com/madiseh/Vek/pull/186), [#187](https://github.com/madiseh/Vek/pull/187)
+
+### Test Results
+- Total: 8,858 - 8,856 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests`: 6,874 total - 6,872 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests.Docs`: 1,591 total - 1,591 passed, 0 failed, 0 skipped.
+- `Vek.UnitTests.Analyzers`: 391 total - 391 passed, 0 failed, 0 skipped.
+- `Vek.ArchitectureTests`: 2 total - 2 passed, 0 failed, 0 skipped.
+- [Download JUnit reports](https://github.com/madiseh/Vek/releases/download/v1.5.0/test-results-v1.5.0.zip).
+
+**Full Changelog**: https://github.com/madiseh/Vek/compare/v1.4.2...v1.5.0
+
+## [v1.4.2] - 2026-11-26
+
+> Vek v1.4.2 introduces entrance animations and responsive bottom sheet styling for dialogs, edge-swipe gestures and backdrop dismiss for mobile drawers, Excel-style popup checklist filtering for DataGrid column headers, and a responsive Authentication & Login Blocks showcase.
+
+### Component Features and Fixes
+- **Dialog:** Add configurable entrance animations (`Fade`, `Zoom`, `SlideUp`, `SlideDown`, `None`) via `DialogAnimation` and responsive `BottomSheetOnMobile` positioning. ([PR #172](https://github.com/madiseh/Vek/pull/172))
+- **Drawer:** Add mobile edge-swipe touch gestures and backdrop tap dismiss for temporary drawers. ([PR #173](https://github.com/madiseh/Vek/pull/173))
+- **DataGrid:** Add Excel-style popup checklist filtering for column headers with search and distinct value selection. ([PR #174](https://github.com/madiseh/Vek/pull/174))
+
+### Documentation and Showcases
+- **Showcases:** Add responsive Authentication & Login Blocks showcase with 4 layout patterns (Centered Card, Split Screen, Muted Minimalist, Split Side Hero) and copyable Razor implementations. ([PR #175](https://github.com/madiseh/Vek/pull/175))
+
+### Feature Screenshots
+![Vek v1.4.2 feature screenshots](https://github.com/madiseh/Vek/releases/download/v1.4.2/release-slideshow.gif)
+
+1. Dialog Default Zoom Animation - [PR #172](https://github.com/madiseh/Vek/pull/172)
+2. Dialog Bottom Sheet Mode - [PR #172](https://github.com/madiseh/Vek/pull/172)
+3. Drawer Default State - [PR #173](https://github.com/madiseh/Vek/pull/173)
+4. Drawer Interactive Edge-Swipe Dragging - [PR #173](https://github.com/madiseh/Vek/pull/173)
+5. DataGrid Header Filter Icon - [PR #174](https://github.com/madiseh/Vek/pull/174)
+6. DataGrid Distinct Value Checklist - [PR #174](https://github.com/madiseh/Vek/pull/174)
+
+### Contributors
+- [@madiseh](https://github.com/madiseh) - [PR #172](https://github.com/madiseh/Vek/pull/172), [#173](https://github.com/madiseh/Vek/pull/173), [#174](https://github.com/madiseh/Vek/pull/174), [#175](https://github.com/madiseh/Vek/pull/175)
+
+### Test Results
+- Total: 8,787 - 8,785 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests`: 6,825 total - 6,823 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests.Docs`: 1,571 total - 1,571 passed, 0 failed, 0 skipped.
+- `Vek.UnitTests.Analyzers`: 391 total - 391 passed, 0 failed, 0 skipped.
+- Format check passed; build-only projects passed: `src/Docs/Vek.Docs.Server` and `src/Docs/Vek.Docs.WasmHost`.
+- Source commit: `020f1b33159d0590db7f3f4cd145e2fb0f4bb7b8`.
+- [CI run 45871498713](https://github.com/madiseh/Vek/actions/runs/45871498713).
+- [Download JUnit reports](https://github.com/madiseh/Vek/releases/download/v1.4.2/test-results-v1.4.2.zip).
+
+**Full Changelog**: https://github.com/madiseh/Vek/compare/v1.4.1...v1.4.2
+
 ## [v1.4.1] - 2026-11-25
 
 > Vek v1.4.1 adds dialog maximize and fullscreen controls, a multi-file upload queue, resizable multi-column TreeList views, and immediate inline DataGrid editing. It also improves mobile landing-page layouts and expands task-focused component documentation.

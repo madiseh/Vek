@@ -28,6 +28,7 @@ namespace Vek
     {
         private static readonly RenderFragment<CellContext<T>> EmptyChildContent = _ => builder => { };
         internal ParameterState<bool> HiddenState { get; }
+        internal ParameterState<string?> WidthState => _widthState;
         internal ParameterState<bool> GroupingState { get; }
         internal ParameterState<bool> _groupExpandedState;
         internal ParameterState<int> _groupByOrderState;
@@ -109,6 +110,19 @@ namespace Vek
         public RenderFragment<CellContext<T>>? CellTemplate { get; set; }
 
         public virtual RenderFragment<CellContext<T>>? GetCellTemplate() => CellTemplate;
+
+        /// <summary>
+        /// Selects a display template for each row item in this column.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>null</c>. When the selector returns <c>null</c>, the cell uses its standard value display.
+        /// A <see cref="CellTemplate"/> takes precedence when both are set.
+        /// </remarks>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Appearance)]
+        public Func<T, RenderFragment<T>?>? CellDisplayTemplateSelector { get; set; }
+
+        internal RenderFragment<T>? GetCellDisplayTemplate(T item) => CellDisplayTemplateSelector?.Invoke(item);
 
         /// <summary>
         /// The template used to display this column's footer.
@@ -494,6 +508,15 @@ namespace Vek
         public Task SetFixedStyleAsync(DataGridFixedStyle fixedStyle)
         {
             return _fixedStyleState.SetValueAsync(fixedStyle);
+        }
+
+        /// <summary>
+        /// Sets the explicit width of this column.
+        /// </summary>
+        /// <param name="width">The target width string (e.g., "150px" or "20%").</param>
+        public Task SetWidthAsync(string? width)
+        {
+            return _widthState.SetValueAsync(width);
         }
 
         /// <summary>
@@ -1132,6 +1155,8 @@ namespace Vek
         public object? GetCellContent(T item) => CellContent(item);
 
         protected internal abstract object? PropertyFunc(T item);
+
+        internal virtual RenderFragment? RenderHeaderFilterPopup() => null;
 
         protected internal virtual Type? PropertyType { get; }
 

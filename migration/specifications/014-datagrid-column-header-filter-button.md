@@ -4,10 +4,11 @@
 - **Feature ID**: 014
 - **Feature Slug**: datagrid-column-header-filter-button
 - **Module**: DataGrid
-- **Status**: In Progress
+- **Status**: Completed
 - **Priority**: 14
 - **Dependencies**: ["004"]
-- **Started At**: 2026-11-26T11:41:17Z
+- **Pull Request**: https://github.com/madiseh/Vek/pull/174
+- **Completed At**: 2026-11-25T11:39:04Z
 
 ---
 

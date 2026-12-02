@@ -4,9 +4,12 @@
 - **Feature ID**: 021
 - **Feature Slug**: datagrid-excel-formula-export
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 21
 - **Dependencies**: ["002"]
+- **Pull Request**: https://github.com/madiseh/Vek/pull/188
+- **Started At**: 2026-11-27T22:53:45Z
+- **Completed At**: 2026-11-29T19:15:30Z
 
 ---
 
