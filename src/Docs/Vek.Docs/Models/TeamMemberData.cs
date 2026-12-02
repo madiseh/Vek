@@ -31,6 +31,15 @@ namespace Vek.Docs.Models
                 LinkedIn = null,
                 Bio = "Contributor to Vek.",
                 Team = Team.Contribution
+            },
+            new TeamMember
+            {
+                Name = "Leila Shahbazi",
+                GitHub = "leilashahbazi",
+                GitHubSponsor = false,
+                LinkedIn = null,
+                Bio = "Contributor to Vek.",
+                Team = Team.Contribution
             }
         ];
 
