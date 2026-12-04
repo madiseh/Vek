@@ -3,6 +3,17 @@
 All notable changes to Vek will be documented here.
 For GitHub Releases and downloadable packages, see the [Releases page](https://github.com/madiseh/Vek/releases).
 
+## [v1.6.0] - 2026-12-04
+
+> Vek v1.6.0 adds a searchable checklist filter to DataGrid column headers.
+
+### Component Features and Fixes
+- **DataGrid:** Filter distinct column values with a searchable checklist in the column header popup. ([PR #193](https://github.com/madiseh/Vek/pull/193))
+
+### Contributors
+- [@leilashahbazi](https://github.com/leilashahbazi) made her first contribution in [PR #193](https://github.com/madiseh/Vek/pull/193).
+- [@madiseh](https://github.com/madiseh) - co-authored [PR #193](https://github.com/madiseh/Vek/pull/193) and authored [PR #194](https://github.com/madiseh/Vek/pull/194).
+
 ## [v1.5.1] - 2026-12-01
 
 > Vek v1.5.1 adds Excel formula export, saved DataGrid layouts, sparkline columns, AvatarGroup, and responsive Stepper orientations.
