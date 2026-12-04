@@ -14,6 +14,16 @@ For GitHub Releases and downloadable packages, see the [Releases page](https://g
 - [@leilashahbazi](https://github.com/leilashahbazi) made her first contribution in [PR #193](https://github.com/madiseh/Vek/pull/193).
 - [@madiseh](https://github.com/madiseh) - co-authored [PR #193](https://github.com/madiseh/Vek/pull/193) and authored [PR #194](https://github.com/madiseh/Vek/pull/194).
 
+### Test Results
+Source commit: `847da0177b9ac960b9f674973a3201fc177557a7`.
+CI workflow run: [47286216340](https://github.com/madiseh/Vek/actions/runs/47286216340).
+- Total: 8,884 tests - 8,882 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests`: 6,889 total - 6,887 passed, 0 failed, 2 skipped.
+- `Vek.UnitTests.Docs`: 1,602 total - 1,602 passed, 0 failed, 0 skipped.
+- `Vek.UnitTests.Analyzers`: 391 total - 391 passed, 0 failed, 0 skipped.
+- `Vek.ArchitectureTests`: 2 total - 2 passed, 0 failed, 0 skipped.
+- [Download verified JUnit reports](https://github.com/madiseh/Vek/releases/download/v1.6.0/test-results-v1.6.0.zip).
+
 ## [v1.5.1] - 2026-12-01
 
 > Vek v1.5.1 adds Excel formula export, saved DataGrid layouts, sparkline columns, AvatarGroup, and responsive Stepper orientations.
