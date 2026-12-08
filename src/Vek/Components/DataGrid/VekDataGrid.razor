@@ -1,4 +1,5 @@
 @namespace Vek
+@using Microsoft.AspNetCore.Components.Forms
 @inherits VekComponentBase
 @typeparam T
 @using Vek.Extensions
@@ -288,9 +289,19 @@
                                 }
                                 @if (HasNewRow && IsNewRowAtTop)
                                 {
-                                    <tr class="vek-table-row vek-data-grid-new-row" aria-label="New row">
-                                        @NewRowCells(NewRowItem!)
-                                    </tr>
+                                    <CascadingValue TValue="EditContext" Value="@NewRowEditContext" IsFixed="true">
+                                        <tr class="vek-table-row vek-data-grid-new-row" aria-label="New row">
+                                            @NewRowCells(NewRowItem!)
+                                        </tr>
+                                        @if (NewRowEditContext is not null)
+                                        {
+                                            <tr class="vek-table-row vek-data-grid-validation-row">
+                                                <td colspan="1000">
+                                                    <DataGridValidationSummary />
+                                                </td>
+                                            </tr>
+                                        }
+                                    </CascadingValue>
                                 }
                                 @if (Virtualize || hasCurrentPageItems || HasNewRow)
                                 {

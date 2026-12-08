@@ -1,0 +1,71 @@
+@namespace Vek
+@using Microsoft.AspNetCore.Components.Forms
+@inherits VekComponentBase
+@implements IDisposable
+
+@if (EditContext is not null)
+{
+    <CascadingValue TValue="EditContext" Value="@EditContext" IsFixed="true">
+        <DataAnnotationsValidator />
+    </CascadingValue>
+
+    var validationMessages = EditContext.GetValidationMessages()
+        .Where(message => !string.IsNullOrWhiteSpace(message))
+        .Distinct(StringComparer.Ordinal)
+        .ToArray();
+
+    @if (validationMessages.Length > 0)
+    {
+        <VekAlert Severity="Severity.Error" Class="vek-data-grid-validation-summary" role="alert" aria-live="polite">
+            <ul class="mb-0">
+                @foreach (var message in validationMessages)
+                {
+                    <li>@message</li>
+                }
+            </ul>
+        </VekAlert>
+    }
+}
+
+@code {
+    private EditContext? _subscribedEditContext;
+
+    /// <summary>
+    /// The validation context for the DataGrid row being edited.
+    /// </summary>
+    [CascadingParameter]
+    [Category(CategoryTypes.DataGrid.Data)]
+    public EditContext? EditContext { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(_subscribedEditContext, EditContext))
+        {
+            return;
+        }
+
+        if (_subscribedEditContext is not null)
+        {
+            _subscribedEditContext.OnValidationStateChanged -= OnValidationStateChanged;
+        }
+
+        _subscribedEditContext = EditContext;
+        if (_subscribedEditContext is not null)
+        {
+            _subscribedEditContext.OnValidationStateChanged += OnValidationStateChanged;
+        }
+    }
+
+    private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        if (_subscribedEditContext is not null)
+        {
+            _subscribedEditContext.OnValidationStateChanged -= OnValidationStateChanged;
+        }
+    }
+}

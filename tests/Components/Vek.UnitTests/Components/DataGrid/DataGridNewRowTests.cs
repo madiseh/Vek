@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using AwesomeAssertions;
@@ -22,6 +23,7 @@ public class DataGridNewRowTests : BunitTest
 {
     public sealed class Item
     {
+        [Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
     }
 
@@ -114,5 +116,6 @@ public class DataGridNewRowTests : BunitTest
 
         created.Should().BeFalse();
         grid.FindAll("tbody tr.vek-data-grid-new-row").Should().HaveCount(1);
+        grid.Find(".vek-data-grid-validation-row").TextContent.Should().Contain("Name is required.");
     }
 }
