@@ -292,13 +292,14 @@
       "title": "DataGrid Built-in Edit Row Validation Summary Integration",
       "module": "DataGrid",
       "priority": 22,
-      "status": "in_progress",
+      "status": "completed",
       "specification": "specifications/022-datagrid-validation-summary-integration.md",
       "dependencies": [
         "019"
       ],
       "started_at": "2026-12-08T08:17:14Z",
-      "pr_url": "https://github.com/madiseh/Vek/pull/195"
+      "pr_url": "https://github.com/madiseh/Vek/pull/195",
+      "completed_at": "2026-12-08T09:40:26Z"
     },
     {
       "id": "023",
