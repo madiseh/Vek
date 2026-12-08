@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
 using Microsoft.JSInterop;
@@ -516,9 +517,19 @@ namespace Vek
 
         private T? _newRowItem;
         private bool _isCreatingNewRow;
+        private EditContext? _inlineEditEditContext;
+        private EditContext? _newRowEditContext;
 
         internal bool HasNewRow => _isCreatingNewRow;
         internal T? NewRowItem => _newRowItem;
+        internal EditContext? NewRowEditContext => _newRowEditContext;
+
+        internal EditContext? GetInlineEditContext(T item)
+        {
+            return _inlineEditEditContext is not null && IsEditingItem(item)
+                ? _inlineEditEditContext
+                : null;
+        }
         internal bool IsNewRowAtTop => NewRowPosition == global::Vek.NewRowPosition.Top;
         internal bool IsNewRowAtBottom => NewRowPosition == global::Vek.NewRowPosition.Bottom;
 
@@ -4142,6 +4153,7 @@ namespace Vek
         {
             _editingItem = default;
             _editingSourceItem = default;
+            _inlineEditEditContext = null;
         }
 
         /// <summary>
@@ -4258,6 +4270,7 @@ namespace Vek
 
             await OnRowCreating.InvokeAsync(item);
             _newRowItem = item;
+            _newRowEditContext = new EditContext(item);
             _isCreatingNewRow = true;
             await InvokeAsync(StateHasChanged);
         }
@@ -4276,12 +4289,14 @@ namespace Vek
                 return;
 
             await _inlineEditValidator.ValidateAsync();
-            if (_inlineEditValidator.Errors.Length > 0)
+            if (_inlineEditValidator.Errors.Length > 0 ||
+                (_newRowEditContext is not null && !_newRowEditContext.ValidateAndGetMessages(out _)))
                 return;
 
             var item = _newRowItem!;
             await OnRowCreated.InvokeAsync(item);
             _newRowItem = default;
+            _newRowEditContext = null;
             _isCreatingNewRow = false;
             await InvokeAsync(StateHasChanged);
         }
@@ -4296,6 +4311,7 @@ namespace Vek
                 return;
 
             _newRowItem = default;
+            _newRowEditContext = null;
             _isCreatingNewRow = false;
             await InvokeAsync(StateHasChanged);
         }
@@ -4317,7 +4333,8 @@ namespace Vek
             // Mirror Form mode, which validates before copying anything back to the source item.
             // Errors is read instead of IsValid because that getter starts a second, unawaited validation pass which would clear the errors this one just collected.
             await _inlineEditValidator.ValidateAsync();
-            if (_inlineEditValidator.Errors.Length > 0)
+            if (_inlineEditValidator.Errors.Length > 0 ||
+                (_inlineEditEditContext is not null && !_inlineEditEditContext.ValidateAndGetMessages(out _)))
                 return;
 
             // Allow consumer to validate/persist
@@ -4869,6 +4886,9 @@ namespace Vek
             }
 
             _editingItem = CloneStrategy.CloneObject(item);
+            _inlineEditEditContext = EditMode == DataGridEditMode.Inline && _editingItem is not null
+                ? new EditContext(_editingItem)
+                : null;
             StartedEditingItemEvent?.Invoke();
             await StartedEditingItem.InvokeAsync(_editingItem);
 

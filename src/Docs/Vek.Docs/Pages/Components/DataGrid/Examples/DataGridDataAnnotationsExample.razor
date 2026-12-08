@@ -1,0 +1,73 @@
+@using System.ComponentModel.DataAnnotations
+@namespace Vek.Docs.Examples
+
+<VekDataGrid T="Contact"
+             Items="@_contacts"
+             ReadOnly="false"
+             EditMode="DataGridEditMode.Inline"
+             EditTrigger="DataGridEditTrigger.Manual"
+             Bordered="true"
+             Dense="true"
+             Hover="true">
+    <Columns>
+        <PropertyColumn Property="contact => contact.Name" Title="Name">
+            <EditTemplate>
+                <VekTextField @bind-Value="context.Item.Name"
+                              Margin="Margin.Dense"
+                              Variant="Variant.Text"
+                              Immediate="true" />
+            </EditTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="contact => contact.Email" Title="Email">
+            <EditTemplate>
+                <VekTextField @bind-Value="context.Item.Email"
+                              Margin="Margin.Dense"
+                              Variant="Variant.Text"
+                              Immediate="true" />
+            </EditTemplate>
+        </PropertyColumn>
+        <TemplateColumn Title="Actions">
+            <CellTemplate>
+                @if (context.IsEditing)
+                {
+                    <VekIconButton Icon="@Icons.Material.Filled.Check"
+                                   Color="Color.Success"
+                                   aria-label="Save changes"
+                                   OnClick="@context.Actions.CommitEditingItemAsync" />
+                    <VekIconButton Icon="@Icons.Material.Filled.Close"
+                                   Color="Color.Error"
+                                   aria-label="Cancel editing"
+                                   OnClick="@context.Actions.CancelEditingItemAsync" />
+                }
+                else
+                {
+                    <VekIconButton Icon="@Icons.Material.Outlined.Edit"
+                                   aria-label="Edit contact"
+                                   OnClick="@context.Actions.StartEditingItemAsync" />
+                }
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+</VekDataGrid>
+
+<VekText Typo="Typo.body2" Class="mt-2">
+    Try saving a blank name or an invalid email. The row stays open and shows the model's DataAnnotations errors.
+</VekText>
+
+@code {
+    private readonly List<Contact> _contacts =
+    [
+        new() { Name = "Ada Lovelace", Email = "ada@example.com" },
+        new() { Name = "Grace Hopper", Email = "grace@example.com" }
+    ];
+
+    private sealed class Contact
+    {
+        [Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+    }
+}

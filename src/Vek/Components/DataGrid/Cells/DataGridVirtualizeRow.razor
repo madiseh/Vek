@@ -3,6 +3,7 @@
 @typeparam T
 @using Vek.Utilities
 @using Vek.Resources
+@using Microsoft.AspNetCore.Components.Forms
 @inject InternalVekLocalizer Localizer
 
 @{
@@ -45,7 +46,9 @@
                 .Build();
             var rowStyle = new StyleBuilder().AddStyle(DataGrid.RowStyle).AddStyle(DataGrid.RowStyleFunc?.Invoke(itemBag.Item, itemBag.Index)).Build();
             int? rowTabIndex = !DataGrid.IsKeyboardNavigationEnabled && DataGrid.HasFocusedRow ? (isFocused ? 0 : -1) : null;
+            var editContext = DataGrid.GetInlineEditContext(itemBag.Item);
         }
+        <CascadingValue TValue="EditContext" Value="@editContext" IsFixed="true">
         <tr class="vek-table-row @rowClass" Style="@rowStyle" @key="itemBag.Item"
             id="@DataGrid.GetRowId(itemBag.Index)"
             tabindex="@rowTabIndex"
@@ -76,6 +79,15 @@
                 }
             </CascadingValue>
         </tr>
+        @if (editContext is not null)
+        {
+            <tr class="vek-table-row vek-data-grid-validation-row">
+                <td colspan="1000">
+                    <DataGridValidationSummary />
+                </td>
+            </tr>
+        }
+        </CascadingValue>
         @if ((DataGrid.ChildRowContent != null || DataGrid.ChildRowRenderer != null)&& (DataGrid._openHierarchies.Contains(itemBag.Item) || !DataGrid.HasHierarchyColumn))
         {
             @if (DataGrid.ChildRowRenderer != null)

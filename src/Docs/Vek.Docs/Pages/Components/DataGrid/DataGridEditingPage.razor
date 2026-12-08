@@ -69,6 +69,17 @@
         </DocsPageSection>
 
         <DocsPageSection>
+            <SectionHeader Title="DataAnnotations validation">
+                <Description>
+                    Inline row editing validates the edited copy with Blazor's <CodeInline>EditContext</CodeInline> and <CodeInline>DataAnnotationsValidator</CodeInline>. Invalid rows stay open and display a summary of the model errors.
+                </Description>
+            </SectionHeader>
+            <SectionContent DarkenBackground="true" Code="@nameof(DataGridDataAnnotationsExample)" ShowCode="false" Block="true" FullWidth="true">
+                <DataGridDataAnnotationsExample />
+            </SectionContent>
+        </DocsPageSection>
+
+        <DocsPageSection>
             <SectionHeader Title="Validator">
                 <Description>
                     When a <CodeInline>&lt;VekDataGrid></CodeInline> is used as part of a <CodeInline>VekForm</CodeInline> you might want to
