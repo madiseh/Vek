@@ -1264,11 +1264,14 @@
       "title": "Stepper Non-Linear Step Completion, Editable Steps, and Error State Badges",
       "module": "Stepper",
       "priority": 97,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/097-stepper-linear-vs-non-linear-step-modes.md",
       "dependencies": [
         "095"
-      ]
+      ],
+      "started_at": "2026-12-09T11:32:45Z",
+      "completed_at": "2026-12-09T12:25:27Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/201"
     },
     {
       "id": "098",
