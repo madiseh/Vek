@@ -18,7 +18,7 @@
         <DocsPageSection>
             <SectionHeader Title="Non-linear version">
                 <Description>
-                    If you need to jump between the steps, parameter <CodeInline>@nameof(VekStepper.NonLinear)</CodeInline> is there for that.
+                      Set <CodeInline>@nameof(VekStepper.Linear)</CodeInline> to <CodeInline>false</CodeInline> to jump between enabled steps. <CodeInline>@nameof(VekStepper.CompletedSteps)</CodeInline> tracks completed step indexes, while each <CodeInline>@nameof(VekStep.Editable)</CodeInline> value controls whether a completed step can be revisited.
                     You can opt out of the ripple effect with <CodeInline>@nameof(VekStepper.Ripple)</CodeInline>.
                 </Description>
             </SectionHeader>
@@ -26,6 +26,17 @@
                 <StepperNonLinearExample />
             </SectionContent>
         </DocsPageSection>
+
+          <DocsPageSection>
+              <SectionHeader Title="Completed and editable steps">
+                  <Description>
+                      Bind <CodeInline>@nameof(VekStepper.CompletedSteps)</CodeInline> to keep completion state in your application. Completed steps display a checkmark, and setting <CodeInline>@nameof(VekStep.Editable)</CodeInline> to <CodeInline>false</CodeInline> prevents reopening that step.
+                  </Description>
+              </SectionHeader>
+              <SectionContent DarkenBackground="true" Code="@nameof(StepperCompletedStepsExample)" ShowCode="false">
+                  <StepperCompletedStepsExample />
+              </SectionContent>
+          </DocsPageSection>
 
         <DocsPageSection>
             <SectionHeader Title="Centered labels">

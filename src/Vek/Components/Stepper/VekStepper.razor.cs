@@ -17,6 +17,14 @@ public partial class VekStepper : VekComponentBase
     public VekStepper()
     {
         using var registerScope = CreateRegisterScope();
+        _linearState = registerScope.RegisterParameter<bool>(nameof(Linear))
+            .WithParameter(() => Linear);
+
+        _completedStepsState = registerScope.RegisterParameter<IReadOnlyCollection<int>>(nameof(CompletedSteps))
+            .WithParameter(() => CompletedSteps)
+            .WithEventCallback(() => CompletedStepsChanged)
+            .WithChangeHandler(async args => await SyncCompletedStepsAsync(args.Value));
+
         _activeIndex = registerScope.RegisterParameter<int>(nameof(ActiveIndex))
             .WithParameter(() => ActiveIndex)
             .WithEventCallback(() => ActiveIndexChanged)
@@ -24,9 +32,12 @@ public partial class VekStepper : VekComponentBase
     }
 
     private VekStep? _activeStep;
+    private readonly ParameterState<bool> _linearState;
+    private readonly ParameterState<IReadOnlyCollection<int>> _completedStepsState;
     private readonly ParameterState<int> _activeIndex;
     private readonly List<VekStep> _steps = [];
     private readonly string _componentId = Identifier.Create();
+    private bool _syncingCompletedSteps;
 
     protected string Classname =>
         new CssBuilder("vek-stepper")
@@ -80,6 +91,36 @@ public partial class VekStepper : VekComponentBase
     /// The currently active step.
     /// </summary>
     public IStepContext? ActiveStep => _activeStep;
+
+    internal bool IsLinear => _linearState.Value && !NonLinear;
+
+    /// <summary>
+    /// Controls whether steps must be completed in order.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <c>true</c>. Set to <c>false</c> to allow direct navigation to any enabled step.
+    /// <see cref="NonLinear"/> remains supported and also enables direct navigation.
+    /// </remarks>
+    [Parameter, ParameterState]
+    [Category(CategoryTypes.List.Behavior)]
+    public bool Linear { get; set; } = true;
+
+    /// <summary>
+    /// The zero-based indexes of completed steps.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to an empty collection. Use <see cref="CompletedStepsChanged"/> for two-way binding.
+    /// </remarks>
+    [Parameter, ParameterState]
+    [Category(CategoryTypes.List.Behavior)]
+    public IReadOnlyCollection<int> CompletedSteps { get; set; } = Array.Empty<int>();
+
+    /// <summary>
+    /// Occurs when the completed step indexes change.
+    /// </summary>
+    [Parameter]
+    [Category(CategoryTypes.List.Behavior)]
+    public EventCallback<IReadOnlyCollection<int>> CompletedStepsChanged { get; set; }
 
     /// <summary>
     /// The index of the currently active step.
@@ -236,10 +277,10 @@ public partial class VekStepper : VekComponentBase
     public string? ActionsClass { get; set; }
 
     /// <summary>
-    /// Allows users to move between steps arbitrarily.
+    /// Allows selecting a step without completing earlier steps.
     /// </summary>
     /// <remarks>
-    /// Defaults to <c>false</c>.  When <c>false</c>, users must complete the active step before being allowed to move to the next step.
+    /// Defaults to <c>false</c>. Prefer <see cref="Linear"/> for new code.
     /// </remarks>
     [Parameter]
     [Category(CategoryTypes.List.Behavior)]
@@ -427,6 +468,19 @@ public partial class VekStepper : VekComponentBase
     internal async Task AddStepAsync(VekStep step)
     {
         _steps.Add(step);
+        var stepIndex = _steps.Count - 1;
+        if ((_completedStepsState.Value ?? Array.Empty<int>()).Contains(stepIndex))
+        {
+            if (!step.CompletedState.Value)
+            {
+                await step.SetCompletedAsync(true, refreshParent: false);
+            }
+        }
+        else if (step.CompletedState.Value)
+        {
+            await UpdateCompletedStepsAsync(step, isCompleted: true);
+        }
+
         if (_afterFirstRender)
         {
             await ConsolidateActiveIndexAsync();
@@ -455,7 +509,21 @@ public partial class VekStepper : VekComponentBase
 
     internal async Task RemoveStepAsync(VekStep step)
     {
-        _steps.Remove(step);
+        var removedIndex = _steps.IndexOf(step);
+        if (removedIndex >= 0)
+        {
+            _steps.RemoveAt(removedIndex);
+            var currentCompletedSteps = _completedStepsState.Value ?? Array.Empty<int>();
+            var completedSteps = currentCompletedSteps
+                .Where(index => index < removedIndex)
+                .Concat(currentCompletedSteps.Where(index => index > removedIndex).Select(index => index - 1))
+                .ToArray();
+            if (!currentCompletedSteps.ToHashSet().SetEquals(completedSteps))
+            {
+                await _completedStepsState.SetValueAsync(completedSteps);
+            }
+        }
+
         await ConsolidateActiveIndexAsync();
     }
 
@@ -489,7 +557,12 @@ public partial class VekStepper : VekComponentBase
         }
 
         var activeStep = _activeStep;
-        if (previewArgs.Action == StepAction.Activate && !NonLinear && index > _activeIndex)
+        if (previewArgs.Action == StepAction.Activate && step.CompletedState.Value && !step.EditableState.Value)
+        {
+            return;
+        }
+
+        if (previewArgs.Action == StepAction.Activate && IsLinear && index > _activeIndex)
         {
             var incompleteStep = _steps
                 .Take(index)
@@ -502,7 +575,7 @@ public partial class VekStepper : VekComponentBase
         }
 
         var isLeavingStep = previewArgs.Action is StepAction.Complete or StepAction.Skip ||
-                            (previewArgs.Action == StepAction.Activate && activeStep is not null && !ReferenceEquals(activeStep, step));
+                        (previewArgs.Action == StepAction.Activate && activeStep is not null && !ReferenceEquals(activeStep, step));
         if (activeStep is not null && isLeavingStep)
         {
             var targetStep = previewArgs.Action switch
@@ -561,6 +634,48 @@ public partial class VekStepper : VekComponentBase
         if (_activeStep is not null)
         {
             await _activeStep.OnClick.InvokeAsync(ev);
+        }
+    }
+
+    internal Task OnStepCompletedChangedAsync(VekStep step, bool isCompleted)
+    {
+        return _syncingCompletedSteps ? Task.CompletedTask : UpdateCompletedStepsAsync(step, isCompleted);
+    }
+
+    private async Task UpdateCompletedStepsAsync(VekStep step, bool isCompleted)
+    {
+        var stepIndex = _steps.IndexOf(step);
+        if (stepIndex < 0)
+        {
+            return;
+        }
+
+        var completedSteps = (_completedStepsState.Value ?? Array.Empty<int>()).ToHashSet();
+        var changed = isCompleted ? completedSteps.Add(stepIndex) : completedSteps.Remove(stepIndex);
+        if (changed)
+        {
+            await _completedStepsState.SetValueAsync(completedSteps.Order().ToArray());
+        }
+    }
+
+    private async Task SyncCompletedStepsAsync(IReadOnlyCollection<int> completedSteps)
+    {
+        var indexes = completedSteps.ToHashSet();
+        _syncingCompletedSteps = true;
+        try
+        {
+            for (var index = 0; index < _steps.Count; index++)
+            {
+                var isCompleted = indexes.Contains(index);
+                if (_steps[index].CompletedState.Value != isCompleted)
+                {
+                    await _steps[index].SetCompletedAsync(isCompleted, refreshParent: false);
+                }
+            }
+        }
+        finally
+        {
+            _syncingCompletedSteps = false;
         }
     }
 
