@@ -1,0 +1,40 @@
+@namespace Vek.Docs.Examples
+
+<VekPaper Style="max-width: 760px">
+    <VekStepper NonLinear="false" ShowResetButton>
+        <VekStep Title="Profile"
+                 HasError="@_profileHasError"
+                 BeforeStepChange="ValidateProfileAsync">
+            <VekTextField Label="Your name" @bind-Value="_name" Variant="Variant.Filled" />
+            @if (_profileHasError)
+            {
+                <VekText Typo="Typo.caption" Color="Color.Error">Enter your name before continuing.</VekText>
+            }
+        </VekStep>
+        <VekStep Title="Preferences" BeforeStepChange="ValidatePreferencesAsync">
+            <VekSwitch @bind-Value="_wantsUpdates" Color="Color.Primary">Send me product updates</VekSwitch>
+        </VekStep>
+        <VekStep Title="Review">
+            <VekText Typo="Typo.body2">Your profile is ready to review.</VekText>
+        </VekStep>
+    </VekStepper>
+</VekPaper>
+
+@code {
+    private string _name = string.Empty;
+    private bool _profileHasError;
+    private bool _wantsUpdates;
+
+    private Task ValidateProfileAsync(StepNavigationContext context)
+    {
+        _profileHasError = string.IsNullOrWhiteSpace(_name);
+        context.Cancel = _profileHasError;
+        return Task.CompletedTask;
+    }
+
+    private Task ValidatePreferencesAsync(StepNavigationContext context)
+    {
+        // Add asynchronous checks here before allowing this step to complete.
+        return Task.CompletedTask;
+    }
+}

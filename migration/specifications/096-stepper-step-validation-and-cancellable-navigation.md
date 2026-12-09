@@ -4,9 +4,12 @@
 - **Feature ID**: 096
 - **Feature Slug**: stepper-step-validation-and-cancellable-navigation
 - **Module**: Stepper
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 96
 - **Dependencies**: ["095"]
+- **Pull Request**: https://github.com/madiseh/Vek/pull/198
+- **Started At**: 2026-12-09T10:29:50Z
+- **Completed At**: 2026-12-09T11:07:46Z
 
 ---
 

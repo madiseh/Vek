@@ -1234,9 +1234,11 @@
       "title": "Stepper Horizontal and Vertical Orientation with Responsive Step Collapse",
       "module": "Stepper",
       "priority": 95,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/095-stepper-vertical-and-horizontal-orientations.md",
-      "dependencies": []
+      "dependencies": [],
+      "completed_at": "2026-12-09T10:29:30Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/192"
     },
     {
       "id": "096",
@@ -1244,11 +1246,14 @@
       "title": "Stepper Per-Step Form Validation and Async Cancellable Navigation Guards",
       "module": "Stepper",
       "priority": 96,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/096-stepper-step-validation-and-cancellable-navigation.md",
       "dependencies": [
         "095"
-      ]
+      ],
+      "started_at": "2026-12-09T10:29:50Z",
+      "completed_at": "2026-12-09T11:07:46Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/198"
     },
     {
       "id": "097",

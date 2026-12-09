@@ -4,9 +4,11 @@
 - **Feature ID**: 095
 - **Feature Slug**: stepper-vertical-and-horizontal-orientations
 - **Module**: Stepper
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 95
 - **Dependencies**: []
+- **Pull Request**: https://github.com/madiseh/Vek/pull/192
+- **Completed At**: 2026-12-09T10:29:30Z
 
 ---
 

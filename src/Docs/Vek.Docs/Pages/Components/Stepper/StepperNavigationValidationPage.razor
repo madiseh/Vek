@@ -2,14 +2,25 @@
 
 <DocsPage>
     <DocsPageHeader Title="Stepper - Navigation & Validation" Component="@nameof(VekStepper)">
-        <Description>Control step navigation flow, handle async step validation, and prevent navigation with cancellable event guards.</Description>
+        <Description>Validate each step before leaving it, prevent linear navigation from skipping incomplete steps, and add broader navigation policies when needed.</Description>
     </DocsPageHeader>
     <DocsPageContent>
 
         <DocsPageSection>
-            <SectionHeader Title="Controlling navigation">
+            <SectionHeader Title="Validate before leaving a step">
                 <Description>
-                    If you want to restrict navigation depending on certain conditions, i.e. completion of a form etc. you can do this using the <CodeInline>@nameof(VekStepper.OnPreviewInteraction)</CodeInline> event.<br />
+                    Attach <CodeInline>@nameof(VekStep.BeforeStepChange)</CodeInline> to a step to validate its fields before Next or another destination can leave it. The callback can run asynchronously and set <CodeInline>@nameof(StepNavigationContext.Cancel)</CodeInline> to keep the user on the current step. A cancelled validation marks the step with an error state.
+                </Description>
+            </SectionHeader>
+            <SectionContent DarkenBackground="true" Code="@nameof(StepperAsyncValidationExample)" ShowCode="false">
+                <StepperAsyncValidationExample />
+            </SectionContent>
+        </DocsPageSection>
+
+        <DocsPageSection>
+            <SectionHeader Title="Controlling broader navigation policies">
+                <Description>
+                    Use <CodeInline>@nameof(VekStepper.OnPreviewInteraction)</CodeInline> when a policy needs to inspect or cancel any Stepper action, including reset and skip. For per-step validation, <CodeInline>@nameof(VekStep.BeforeStepChange)</CodeInline> is a more focused hook.<br />
                     <br />
                     When the user clicks the Next-button, the stepper will try to set the current step completed when the user clicks previous or any other step header, the stepper will try to activate that step. Depending on the user action
                     the <CodeInline>@nameof(StepperInteractionEventArgs).@nameof(StepperInteractionEventArgs.Action)</CodeInline> will be either
