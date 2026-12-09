@@ -4,9 +4,12 @@
 - **Feature ID**: 027
 - **Feature Slug**: datagrid-custom-sorting-rules
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 27
 - **Dependencies**: []
+- **Pull Request**: https://github.com/madiseh/Vek/pull/197
+- **Started At**: 2026-12-09T07:30:03Z
+- **Completed At**: 2026-12-09T08:28:06Z
 
 ---
 
