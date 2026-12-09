@@ -1,0 +1,42 @@
+﻿@namespace Vek.Docs.Examples
+
+<VekStack Spacing="2">
+    <VekButton Variant="Variant.Outlined" OnClick="ToggleGroupFooters">
+        @(ShowGroupFooters ? "Hide group footers" : "Show group footers")
+    </VekButton>
+    <VekDataGrid Items="@_sales" Groupable="true" GroupExpanded="true" ShowGroupFooters="@ShowGroupFooters">
+        <Columns>
+            <PropertyColumn Property="sale => sale.Department" Grouping="true" GroupByOrder="0" Title="Department">
+                <GroupFooterTemplate>
+                    @context.Items.Count() items in group
+                </GroupFooterTemplate>
+            </PropertyColumn>
+            <PropertyColumn Property="sale => sale.Team" Grouping="true" GroupByOrder="1" Title="Team" />
+            <PropertyColumn Property="sale => sale.Revenue" Title="Revenue" AggregateDefinitions="@_revenueAggregates" />
+        </Columns>
+    </VekDataGrid>
+</VekStack>
+
+@code {
+    public static string __description__ = "Group and stacked total footers";
+
+    private bool ShowGroupFooters { get; set; } = true;
+
+    private readonly Sale[] _sales =
+    [
+        new("Engineering", "Platform", 10m),
+        new("Engineering", "Platform", 20m),
+        new("Engineering", "Applications", 5m),
+        new("Operations", "Support", 30m)
+    ];
+
+    private readonly AggregateDefinition<Sale>[] _revenueAggregates =
+    [
+        new() { Type = AggregateType.Sum, DisplayFormat = "Total: {0:C0}" },
+        new() { Type = AggregateType.Avg, DisplayFormat = "Average: {0:C1}" }
+    ];
+
+    private void ToggleGroupFooters() => ShowGroupFooters = !ShowGroupFooters;
+
+    private sealed record Sale(string Department, string Team, decimal Revenue);
+}

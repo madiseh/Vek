@@ -133,6 +133,13 @@ namespace Vek
         public virtual RenderFragment<FooterContext<T>>? GetFooterTemplate() => FooterTemplate;
 
         /// <summary>
+        /// The template used to display this column's grouped footer.
+        /// </summary>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Data)]
+        public RenderFragment<FooterContext<T>>? GroupFooterTemplate { get; set; }
+
+        /// <summary>
         /// The template used to display this column's grouping.
         /// </summary>
         [Parameter]
@@ -755,6 +762,30 @@ namespace Vek
         /// </summary>
         [Parameter]
         public AggregateDefinition<T>? AggregateDefinition { get; set; }
+
+        /// <summary>
+        /// The aggregate calculations displayed as stacked footer rows.
+        /// </summary>
+        /// <remarks>
+        /// When this collection contains values, it takes precedence over <see cref="AggregateDefinition"/>.
+        /// </remarks>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Data)]
+        public IReadOnlyList<AggregateDefinition<T>>? AggregateDefinitions { get; set; }
+
+        internal int GetAggregateRowCount() => AggregateDefinitions is { Count: > 0 }
+            ? AggregateDefinitions.Count
+            : AggregateDefinition is not null ? 1 : 0;
+
+        internal AggregateDefinition<T>? GetAggregateDefinition(int index)
+        {
+            if (AggregateDefinitions is { Count: > 0 } aggregateDefinitions)
+            {
+                return index >= 0 && index < aggregateDefinitions.Count ? aggregateDefinitions[index] : null;
+            }
+
+            return index == 0 ? AggregateDefinition : null;
+        }
 
         #endregion
 

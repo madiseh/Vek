@@ -54,10 +54,23 @@
                                     GroupedItems="@Items"
                                     RowClick="@GetRowClickCallback()"
                                     ContextRowClick="@GetContextRowClickCallback()"/>
-            <!-- Group Footer -->
-            <tr class="vek-table-row">
-                @DataGrid.FooterCells(Items, Items)
+        }
+    }
+
+    @if (DataGrid.AreGroupFootersVisible && DataGrid.HasGroupFooter)
+    {
+        @for (var footerIndex = 0; footerIndex < DataGrid.GroupFooterRowCount; footerIndex++)
+        {
+            var groupItems = Items ?? Enumerable.Empty<T>();
+            <tr class="vek-table-row vek-data-grid-group-footer-row">
+                @DataGrid.FooterCells(groupItems, groupItems, isGroupFooter: true, footerIndex: footerIndex)
             </tr>
         }
+    }
+    else if (DataGrid.AreGroupFootersVisible && GroupDefinition.InnerGroup is null)
+    {
+        <tr class="vek-table-row">
+            @DataGrid.FooterCells(Items ?? Enumerable.Empty<T>(), Items)
+        </tr>
     }
 }

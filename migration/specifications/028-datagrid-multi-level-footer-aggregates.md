@@ -4,9 +4,10 @@
 - **Feature ID**: 028
 - **Feature Slug**: datagrid-multi-level-footer-aggregates
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: In Progress
 - **Priority**: 28
 - **Dependencies**: ["015"]
+- **Started At**: 2026-12-09T10:28:46Z
 
 ---
 
