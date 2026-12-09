@@ -332,10 +332,12 @@
       "title": "DataGrid Loading Overlay and Skeleton Rows",
       "module": "DataGrid",
       "priority": 25,
-      "status": "in_progress",
+      "status": "completed",
       "specification": "specifications/025-datagrid-loading-overlay-animation.md",
       "dependencies": [],
-      "started_at": "2026-12-09T11:36:05Z"
+      "started_at": "2026-12-09T11:36:05Z",
+      "completed_at": "2026-12-09T12:19:22Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/200"
     },
     {
       "id": "026",
