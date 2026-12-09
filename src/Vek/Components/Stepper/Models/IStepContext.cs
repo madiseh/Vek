@@ -29,6 +29,11 @@ public interface IStepContext
     bool Completed { get; }
 
     /// <summary>
+    /// True when a completed step can be revisited and edited.
+    /// </summary>
+    bool Editable { get; }
+
+    /// <summary>
     /// True when the step is disabled and cannot be activated by the user.
     /// </summary>
     /// <remarks>

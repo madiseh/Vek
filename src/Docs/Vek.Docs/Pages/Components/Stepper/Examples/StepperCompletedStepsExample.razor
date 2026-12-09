@@ -1,0 +1,32 @@
+@namespace Vek.Docs.Examples
+
+<VekPaper Style="max-width: 800px">
+    <VekStepper Linear="false" @bind-ActiveIndex="ActiveIndex" @bind-CompletedSteps="CompletedSteps" ShowResetButton>
+        <VekStep Title="Profile" Editable="@ProfileEditable">
+            Add the profile details before continuing.
+        </VekStep>
+        <VekStep Title="Preferences" HasError="@PreferencesHaveError">
+            Review the preference choices. This step currently shows an error badge.
+        </VekStep>
+        <VekStep Title="Review">
+            Confirm the completed information.
+        </VekStep>
+    </VekStepper>
+</VekPaper>
+
+<VekDivider Class="my-4" />
+
+<VekStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+    <VekSwitch @bind-Value="ProfileEditable" Color="Color.Primary" Label="Profile step editable" />
+    <VekSwitch @bind-Value="PreferencesHaveError" Color="Color.Error" Label="Preferences step has an error" />
+</VekStack>
+
+@code {
+    public int ActiveIndex { get; set; } = 1;
+
+    public IReadOnlyCollection<int> CompletedSteps { get; set; } = new[] { 0 };
+
+    public bool ProfileEditable { get; set; } = true;
+
+    public bool PreferencesHaveError { get; set; } = true;
+}

@@ -4,9 +4,12 @@
 - **Feature ID**: 097
 - **Feature Slug**: stepper-linear-vs-non-linear-step-modes
 - **Module**: Stepper
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 97
 - **Dependencies**: ["095"]
+- **Pull Request**: https://github.com/madiseh/Vek/pull/201
+- **Started At**: 2026-12-09T11:32:45Z
+- **Completed At**: 2026-12-09T12:25:27Z
 
 ---
 
