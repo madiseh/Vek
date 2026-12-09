@@ -4,9 +4,10 @@
 - **Feature ID**: 096
 - **Feature Slug**: stepper-step-validation-and-cancellable-navigation
 - **Module**: Stepper
-- **Status**: Ready
+- **Status**: In Progress
 - **Priority**: 96
 - **Dependencies**: ["095"]
+- **Started At**: 2026-12-09T10:29:50Z
 
 ---
 

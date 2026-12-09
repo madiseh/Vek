@@ -488,6 +488,45 @@ public partial class VekStepper : VekComponentBase
             return;
         }
 
+        var activeStep = _activeStep;
+        if (previewArgs.Action == StepAction.Activate && !NonLinear && index > _activeIndex)
+        {
+            var incompleteStep = _steps
+                .Take(index)
+                .FirstOrDefault(candidate => !candidate.CompletedState.Value && !candidate.SkippedState.Value);
+            if (incompleteStep is not null)
+            {
+                await incompleteStep.SetHasErrorAsync(true);
+                return;
+            }
+        }
+
+        var isLeavingStep = previewArgs.Action is StepAction.Complete or StepAction.Skip ||
+                            (previewArgs.Action == StepAction.Activate && activeStep is not null && !ReferenceEquals(activeStep, step));
+        if (activeStep is not null && isLeavingStep)
+        {
+            var targetStep = previewArgs.Action switch
+            {
+                StepAction.Activate => step,
+                StepAction.Complete or StepAction.Skip => GetNextStep(_steps.IndexOf(activeStep)),
+                _ => null
+            };
+            var currentStepIndex = _steps.IndexOf(activeStep);
+            int? targetStepIndex = targetStep is null ? null : _steps.IndexOf(targetStep);
+            var navigationContext = new StepNavigationContext(activeStep, targetStep, currentStepIndex, targetStepIndex, previewArgs.Action);
+            await activeStep.BeforeStepChange.InvokeAsync(navigationContext);
+            if (navigationContext.Cancel)
+            {
+                await activeStep.SetHasErrorAsync(true);
+                return;
+            }
+
+            if (activeStep.HasErrorState.Value)
+            {
+                await activeStep.SetHasErrorAsync(false);
+            }
+        }
+
         switch (previewArgs.Action)
         {
             case StepAction.Complete:

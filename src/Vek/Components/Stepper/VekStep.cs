@@ -191,6 +191,16 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
     public EventCallback<bool> HasErrorChanged { get; set; }
 
     /// <summary>
+    /// Validates this step before it is completed or left for another step.
+    /// </summary>
+    /// <remarks>
+    /// Set <see cref="StepNavigationContext.Cancel"/> to <see langword="true"/> to keep this step active.
+    /// </remarks>
+    [Parameter]
+    [Category(CategoryTypes.List.Behavior)]
+    public EventCallback<StepNavigationContext> BeforeStepChange { get; set; }
+
+    /// <summary>
     /// Occurs when this step is clicked.
     /// </summary>
     [Parameter]

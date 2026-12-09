@@ -65,6 +65,7 @@ namespace Vek.UnitTests.Components
             stepper.Find(".vek-stepper-actions").ClassList.Should().Contain("sticky-actions");
         }
 
+        /// <summary>Non-linear mode allows switching steps to verify the active step context.</summary>
         [Test]
         public async Task StepperStepContext_ShouldBeAvailableInsideChildContent()
         {
@@ -73,6 +74,7 @@ namespace Vek.UnitTests.Components
 
             var stepper = Context.Render<VekStepper>(self =>
             {
+                self.Add(x => x.NonLinear, true);
                 self.AddChildContent<VekStep>(step =>
                 {
                     step.Add(x => x.Title, "A");
@@ -1081,11 +1083,13 @@ namespace Vek.UnitTests.Components
         private static RenderFragment StepContent(Action<RenderTreeBuilder> content)
             => builder => content(builder);
 
+        /// <summary>Non-linear mode allows displaying a step whose preceding step has no child content.</summary>
         [Test]
         public async Task Stepper_ShouldHandleNullChildContent()
         {
             var stepper = Context.Render<VekStepper>(self =>
             {
+                self.Add(x => x.NonLinear, true);
                 self.AddChildContent<VekStep>(step =>
                 {
                     step.Add(x => x.Title, "A");
