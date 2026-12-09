@@ -101,6 +101,10 @@ namespace Vek
         private readonly ParameterState<int> _columnOverscanCountState;
         private readonly DataGridColumnVirtualizer<T> _columnVirtualizer = new();
         private IScrollListener? _columnScrollListener;
+        private readonly ParameterState<DataGridLoadingMode> _loadingModeState;
+        private readonly ParameterState<int> _skeletonRowCountState;
+        private readonly ParameterState<Animation> _skeletonAnimationState;
+        private readonly ParameterState<string?> _skeletonHeightState;
         private readonly DataGridRowDragManager<T> _rowDragManager = new();
         private VekMenu? _contextMenu;
         private bool _contextMenuOpen;
@@ -290,6 +294,18 @@ namespace Vek
             _columnOverscanCountState = registerScope.RegisterParameter<int>(nameof(ColumnOverscanCount))
                 .WithParameter(() => ColumnOverscanCount)
                 .WithChangeHandler(OnColumnVirtualizationParametersChangedAsync);
+
+            _loadingModeState = registerScope.RegisterParameter<DataGridLoadingMode>(nameof(LoadingMode))
+                .WithParameter(() => LoadingMode);
+
+            _skeletonRowCountState = registerScope.RegisterParameter<int>(nameof(SkeletonRowCount))
+                .WithParameter(() => SkeletonRowCount);
+
+            _skeletonAnimationState = registerScope.RegisterParameter<Animation>(nameof(SkeletonAnimation))
+                .WithParameter(() => SkeletonAnimation);
+
+            _skeletonHeightState = registerScope.RegisterParameter<string?>(nameof(SkeletonHeight))
+                .WithParameter(() => SkeletonHeight);
         }
 
         protected string Classname =>
@@ -1619,7 +1635,48 @@ namespace Vek
         /// Defaults to <c>false</c>.  This property is <c>true</c> while the <see cref="ServerData"/> function is executing.
         /// </remarks>
         [Parameter]
+        [Category(CategoryTypes.DataGrid.Behavior)]
         public bool Loading { get; set; }
+
+        /// <summary>
+        /// Chooses how the grid communicates that data is loading.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <see cref="DataGridLoadingMode.LinearProgressBar"/>.
+        /// </remarks>
+        [Parameter, ParameterState]
+        [Category(CategoryTypes.DataGrid.Appearance)]
+        public DataGridLoadingMode LoadingMode { get; set; } = DataGridLoadingMode.LinearProgressBar;
+
+        /// <summary>
+        /// Sets how many placeholder rows appear in skeleton mode.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>5</c>. Non-positive values render no placeholder rows.
+        /// </remarks>
+        [Parameter, ParameterState]
+        [Category(CategoryTypes.DataGrid.Appearance)]
+        public int SkeletonRowCount { get; set; } = 5;
+
+        /// <summary>
+        /// Sets the animation used by skeleton placeholders.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <see cref="Animation.Shimmer"/>.
+        /// </remarks>
+        [Parameter, ParameterState]
+        [Category(CategoryTypes.DataGrid.Appearance)]
+        public Animation SkeletonAnimation { get; set; } = Animation.Shimmer;
+
+        /// <summary>
+        /// Sets the height of skeleton placeholders.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>null</c>, allowing the skeleton type's intrinsic height.
+        /// </remarks>
+        [Parameter, ParameterState]
+        [Category(CategoryTypes.DataGrid.Appearance)]
+        public string? SkeletonHeight { get; set; }
 
         /// <summary>
         /// Shows a cancel button during inline editing when <see cref="EditMode"/> is <see cref="DataGridEditMode.Cell"/>.
@@ -1637,6 +1694,7 @@ namespace Vek
         /// Defaults to <see cref="Color.Info"/>.  Theme colors are supported.
         /// </remarks>
         [Parameter]
+        [Category(CategoryTypes.DataGrid.Appearance)]
         public Color LoadingProgressColor { get; set; } = Color.Info;
 
         /// <summary>
@@ -3131,6 +3189,11 @@ namespace Vek
 
         internal async Task OnKeyDownAsync(KeyboardEventArgs args)
         {
+            if (Loading)
+            {
+                return;
+            }
+
             if (_clipboardCopyEnabledState.Value && (args.CtrlKey || args.MetaKey) && string.Equals(args.Key, "c", StringComparison.OrdinalIgnoreCase))
             {
                 await CopyToClipboardAsync();
@@ -3184,7 +3247,7 @@ namespace Vek
 
         internal async Task OnCellMouseDownAsync(MouseEventArgs args, int rowIndex, int columnIndex)
         {
-            if (_selectionModeState.Value != DataGridSelectionMode.CellRange)
+            if (Loading || _selectionModeState.Value != DataGridSelectionMode.CellRange)
             {
                 return;
             }
@@ -3197,7 +3260,7 @@ namespace Vek
 
         internal async Task OnCellMouseEnterAsync(int rowIndex, int columnIndex)
         {
-            if (!_isDraggingCellRange || _selectionModeState.Value != DataGridSelectionMode.CellRange)
+            if (Loading || !_isDraggingCellRange || _selectionModeState.Value != DataGridSelectionMode.CellRange)
             {
                 return;
             }
@@ -4389,6 +4452,11 @@ namespace Vek
 
         internal async Task OnRowClickedAsync(MouseEventArgs args, T item, int rowIndex)
         {
+            if (Loading)
+            {
+                return;
+            }
+
             await RowClick.InvokeAsync(new DataGridRowClickEventArgs<T>(args, item, rowIndex));
             if (_focusedRowEnabledState.Value || _keyboardNavigationEnabledState.Value)
             {
@@ -4399,6 +4467,11 @@ namespace Vek
 
         internal async Task OnContextMenuClickedAsync(MouseEventArgs args, T item, int rowIndex)
         {
+            if (Loading)
+            {
+                return;
+            }
+
             if (RowContextMenuClick.HasDelegate)
             {
                 await RowContextMenuClick.InvokeAsync(new DataGridRowClickEventArgs<T>(args, item, rowIndex));
@@ -4423,6 +4496,11 @@ namespace Vek
 
         internal async Task OnCellClickedAsync(MouseEventArgs args, T item, int rowIndex, int columnIndex, Column<T> column)
         {
+            if (Loading)
+            {
+                return;
+            }
+
             // stopPropagation on the <td> prevents this click from bubbling to the <tr> handler
             // (OnRowClickedAsync), so we share the same row behaviors via ActivateRowBehaviorsAsync.
             // RowClick is intentionally not raised here; whether it should fire on a cell click
@@ -4477,6 +4555,11 @@ namespace Vek
 
         internal async Task OnCellContextMenuClickedAsync(MouseEventArgs args, T item, int rowIndex, int columnIndex, Column<T> column)
         {
+            if (Loading)
+            {
+                return;
+            }
+
             if (CellContextMenuClick.HasDelegate)
             {
                 await CellContextMenuClick.InvokeAsync(new DataGridCellClickEventArgs<T>(args, item, rowIndex, columnIndex, column));

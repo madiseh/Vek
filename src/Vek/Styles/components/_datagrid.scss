@@ -665,3 +665,27 @@
   box-shadow: var(--vek-elevation-8);
   background-color: var(--vek-palette-surface);
 }
+
+.vek-data-grid .vek-table-container {
+  position: relative;
+}
+
+.vek-datagrid-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--vek-palette-surface) 65%, transparent);
+  backdrop-filter: blur(1px);
+  pointer-events: all;
+}
+
+.vek-datagrid-skeleton-row {
+  pointer-events: none;
+
+  .vek-skeleton {
+    margin: 0.25rem 0;
+  }
+}

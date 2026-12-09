@@ -332,9 +332,10 @@
       "title": "DataGrid Loading Overlay and Skeleton Rows",
       "module": "DataGrid",
       "priority": 25,
-      "status": "ready",
+      "status": "in_progress",
       "specification": "specifications/025-datagrid-loading-overlay-animation.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-12-09T11:36:05Z"
     },
     {
       "id": "026",
