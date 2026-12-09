@@ -1,9 +1,10 @@
 {
   "claimed_at": "2026-12-09T07:25:23Z",
   "feature_id": "025",
-  "last_heartbeat": "2026-12-09T07:25:23Z",
+  "last_heartbeat": "2026-12-09T07:29:24Z",
   "lease_expires_at": "2026-12-11T07:25:23Z",
   "owner": "codex",
+  "released_at": "2026-12-09T07:29:24Z",
   "run_id": "batch-20261209-025-codex",
-  "state": "claimed"
+  "state": "released"
 }
