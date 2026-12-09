@@ -50,6 +50,20 @@ namespace Vek
         [Parameter]
         public IEnumerable<T>? GroupItems { get; set; }
 
+        /// <summary>
+        /// Indicates that this cell belongs to a grouped row summary.
+        /// </summary>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Data)]
+        public bool IsGroupFooter { get; set; }
+
+        /// <summary>
+        /// The zero-based summary row within the footer.
+        /// </summary>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Data)]
+        public int FooterIndex { get; set; }
+
         // Set in OnInitialized() so it can't be null.
         private FooterContext<T> _footerContext = null!;
 

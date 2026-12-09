@@ -91,5 +91,19 @@
             </SectionContent>
         </DocsPageSection>
 
+        <DocsPageSection>
+            <SectionHeader Title="Group and stacked footers">
+                <Description>
+                    Set <CodeInline>GroupFooterTemplate</CodeInline> on a column to show group-specific details after each expanded group. The footer context's
+                    <CodeInline>Items</CodeInline> contains only that group's rows. Set <CodeInline>ShowGroupFooters</CodeInline> to hide those rows while keeping
+                    total summaries. Use <CodeInline>AggregateDefinitions</CodeInline> to render multiple aggregate rows in both group and total footers; the existing
+                    <CodeInline>AggregateDefinition</CodeInline> parameter continues to render one aggregate row.
+                </Description>
+            </SectionHeader>
+            <SectionContent DarkenBackground="true" Code="@nameof(DataGridMultiLevelFooterExample)" ShowCode="false" Block="true" FullWidth="true">
+                <DataGridMultiLevelFooterExample />
+            </SectionContent>
+        </DocsPageSection>
+
     </DocsPageContent>
 </DocsPage>

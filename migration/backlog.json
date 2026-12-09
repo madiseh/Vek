@@ -367,11 +367,14 @@
       "title": "DataGrid Multi-Level Group Footer and Total Footer Summaries",
       "module": "DataGrid",
       "priority": 28,
-      "status": "ready",
+      "status": "completed",
       "specification": "specifications/028-datagrid-multi-level-footer-aggregates.md",
       "dependencies": [
         "015"
-      ]
+      ],
+      "started_at": "2026-12-09T10:28:46Z",
+      "completed_at": "2026-12-09T11:12:36Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/199"
     },
     {
       "id": "029",

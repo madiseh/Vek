@@ -64,6 +64,7 @@ namespace Vek
         private CancellationTokenSource? _serverDataCancellationTokenSource;
         private IEnumerable<T>? _currentRenderFilteredItemsCache = null;
         internal GroupDefinition<T>? _groupDefinition;
+        private readonly ParameterState<bool> _showGroupFootersState;
         internal Dictionary<GroupKey, bool> _groupExpansionsDict = [];
         private GridData<T> _serverData = new() { TotalItems = 0, Items = Array.Empty<T>() };
         private Func<IFilterDefinition<T>> _defaultFilterDefinitionFactory = () => new FilterDefinition<T>();
@@ -210,6 +211,9 @@ namespace Vek
 
             _showFilterRowState = registerScope.RegisterParameter<bool>(nameof(ShowFilterRow))
                 .WithParameter(() => ShowFilterRow);
+
+            _showGroupFootersState = registerScope.RegisterParameter<bool>(nameof(ShowGroupFooters))
+                .WithParameter(() => ShowGroupFooters);
 
             _filterRowInputDelayState = registerScope.RegisterParameter<int>(nameof(FilterRowInputDelay))
                 .WithParameter(() => FilterRowInputDelay);
@@ -2027,6 +2031,18 @@ namespace Vek
         public EventCallback<int> FocusedColumnIndexChanged { get; set; }
 
         /// <summary>
+        /// Shows a summary row after each expanded group.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>true</c>.
+        /// </remarks>
+        [Parameter, ParameterState]
+        [Category(CategoryTypes.DataGrid.Data)]
+        public bool ShowGroupFooters { get; set; } = true;
+
+        internal bool AreGroupFootersVisible => _showGroupFootersState.Value;
+
+        /// <summary>
         /// Allows grouping of columns in this grid.
         /// </summary>
         /// <remarks>
@@ -2396,6 +2412,22 @@ namespace Vek
                 return RenderedColumns.Any(IsFooterCellDisplayable);
             }
         }
+
+        internal bool HasGroupFooter => RenderedColumns.Any(column => !column.HiddenState.Value &&
+            (column.GroupFooterTemplate is not null || column.GetFooterTemplate() is not null || column.GetAggregateRowCount() > 0));
+
+        internal int FooterRowCount => RenderedColumns
+            .Where(column => !column.HiddenState.Value)
+            .Select(column => Math.Max(column.GetAggregateRowCount(), column.GetFooterTemplate() is null ? 0 : 1))
+            .DefaultIfEmpty(0)
+            .Max();
+
+        internal int GroupFooterRowCount => RenderedColumns
+            .Where(column => !column.HiddenState.Value)
+            .Select(column => Math.Max(column.GetAggregateRowCount(),
+                column.GroupFooterTemplate is null && column.GetFooterTemplate() is null ? 0 : 1))
+            .DefaultIfEmpty(0)
+            .Max();
 
         private bool HasStickyColumns
         {
@@ -3288,7 +3320,7 @@ namespace Vek
         /// <returns><see langword="true"/> when the cell can be displayed</returns>
         private static bool IsFooterCellDisplayable(Column<T> column)
         {
-            return !column.HiddenState.Value && (column.GetFooterTemplate() != null || column.AggregateDefinition != null);
+            return !column.HiddenState.Value && (column.GetFooterTemplate() != null || column.GetAggregateRowCount() > 0);
         }
 
         protected IEnumerable<T> GetItemsOfPage(int page, int pageSize)

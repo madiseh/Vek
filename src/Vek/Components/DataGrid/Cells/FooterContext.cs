@@ -30,9 +30,10 @@ namespace Vek
         {
             get
             {
-                return _dataGrid.HasServerData
+                var groupItems = GroupItemsFunc();
+                return groupItems ?? (_dataGrid.HasServerData
                     ? _dataGrid.ServerItems
-                    : _dataGrid.FilteredItems;
+                    : _dataGrid.FilteredItems);
             }
         }
 

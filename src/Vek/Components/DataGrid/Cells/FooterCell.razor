@@ -5,21 +5,27 @@
 @if (Column != null)
 {
     var footerTemplate = Column.GetFooterTemplate();
+    var groupFooterTemplate = IsGroupFooter ? Column.GroupFooterTemplate : null;
+    var aggregateDefinition = Column.GetAggregateDefinition(FooterIndex);
     <td class="@Classname" style="@Stylename" colspan="@Column.FooterColSpan"
         @oncontextmenu="@GetContextMenuCallback()"
         @oncontextmenu:preventDefault="@HasFooterContextMenu"
         @oncontextmenu:stopPropagation="@HasFooterContextMenu"
         @attributes="@UserAttributes">
-        @if (Column.AggregateDefinition != null)
+        @if (IsGroupFooter && groupFooterTemplate is not null && FooterIndex == 0)
+        {
+            @groupFooterTemplate(_footerContext)
+        }
+        else if (aggregateDefinition is not null)
         {
             var aggregateTemplate = Column.GetAggregateTemplate();
-            @(aggregateTemplate is null 
-                ? builder => builder.AddContent(0, Column.AggregateDefinition?.GetValue(Column.PropertyExpression, items))
+            @(aggregateTemplate is null
+                ? builder => builder.AddContent(0, aggregateDefinition.GetValue(Column.PropertyExpression, items))
                 : aggregateTemplate(items))
         }
-        else if (footerTemplate != null)
+        else if (FooterIndex == 0 && (IsGroupFooter ? groupFooterTemplate ?? footerTemplate : footerTemplate) is { } template)
         {
-            @footerTemplate(_footerContext)
+            @template(_footerContext)
         }
     </td>
 }

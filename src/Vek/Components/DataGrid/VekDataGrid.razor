@@ -364,9 +364,12 @@
                                 }
                             </tbody>
                             <tfoot class="@FootClassname">
-                                <tr class="vek-table-row">
-                                    @FooterCells(CurrentPageItems)
-                                </tr>
+                                @for (var footerIndex = 0; footerIndex < Math.Max(FooterRowCount, 1); footerIndex++)
+                                {
+                                    <tr class="vek-table-row vek-data-grid-total-footer-row">
+                                        @FooterCells(CurrentPageItems, footerIndex: footerIndex)
+                                    </tr>
+                                }
                             </tfoot>
                         </table>
                     </ChildContent>
@@ -636,7 +639,7 @@
 
 
 
-    internal RenderFragment FooterCells(IEnumerable<T> currentItems, IEnumerable<T>? groupItems = null) =>
+    internal RenderFragment FooterCells(IEnumerable<T> currentItems, IEnumerable<T>? groupItems = null, bool isGroupFooter = false, int footerIndex = 0) =>
         @<text>
              @if (currentItems is not null)
              {
@@ -644,7 +647,7 @@
                  {
                      if (entry.IsSpacer)
                      {
-                         if (HasFooter)
+                         if (HasFooter || (isGroupFooter && HasGroupFooter))
                          {
                              <td class="vek-datagrid-column-virtualizer-spacer" aria-hidden="true" style="@GetColumnSpacerStyle(entry.SpacerWidth)"></td>
                          }
@@ -652,9 +655,11 @@
                      else
                      {
                          var column = entry.Column!;
-                         if (column.AggregateDefinition is not null || column.GetFooterTemplate() is not null || HasFooter)
+                         if (column.GetAggregateRowCount() > 0 || column.GetFooterTemplate() is not null ||
+                             (isGroupFooter && column.GroupFooterTemplate is not null) ||
+                             (isGroupFooter ? HasGroupFooter : HasFooter))
                          {
-                             <FooterCell T="T" Column="@column" CurrentItems="@currentItems" GroupItems="@groupItems"></FooterCell>
+                             <FooterCell T="T" Column="@column" CurrentItems="@currentItems" GroupItems="@groupItems" IsGroupFooter="@isGroupFooter" FooterIndex="@footerIndex"></FooterCell>
                          }
                      }
                  }

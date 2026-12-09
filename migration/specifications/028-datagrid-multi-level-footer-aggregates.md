@@ -4,9 +4,12 @@
 - **Feature ID**: 028
 - **Feature Slug**: datagrid-multi-level-footer-aggregates
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 28
 - **Dependencies**: ["015"]
+- **Pull Request**: https://github.com/madiseh/Vek/pull/199
+- **Started At**: 2026-12-09T10:28:46Z
+- **Completed At**: 2026-12-09T11:12:36Z
 
 ---
 
