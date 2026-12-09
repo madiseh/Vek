@@ -42,4 +42,13 @@ jobs:
 
       - name: Verify Clean Working Tree & Brand Anonymity
         run: |
-          git grep -i -E "dev""express" -- ":!.github/workflows/*" && exit 1 || echo "Brand anonymity verified: 0 violations."
+          git grep -i -E 'devexpress' -- ':!.github/workflows/*'
+          if ($LASTEXITCODE -eq 0) {
+            Write-Error 'Brand anonymity check found a violation.'
+            exit 1
+          }
+          if ($LASTEXITCODE -ne 1) {
+            exit $LASTEXITCODE
+          }
+          Write-Host 'Brand anonymity verified: 0 violations.'
+          exit 0
