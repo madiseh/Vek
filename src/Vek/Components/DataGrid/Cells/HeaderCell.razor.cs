@@ -341,7 +341,7 @@ namespace Vek
                 // set initial sort
                 Debug.Assert(Column is not null);
                 Debug.Assert(Column.PropertyName is not null);
-                await InvokeAsync(() => DataGrid.ExtendSortAsync(Column.PropertyName, SortDirection, Column.GetLocalSortFunc()));
+                await InvokeAsync(() => DataGrid.ExtendSortAsync(Column.PropertyName, SortDirection, Column.GetLocalSortFunc(), Column.SortComparer ?? Column.Comparer));
             }
 
             if (DataGrid != null)
@@ -602,10 +602,11 @@ namespace Vek
 
             Debug.Assert(Column is not null);
             Debug.Assert(Column.PropertyName is not null);
+            var comparer = Column.SortComparer ?? Column.Comparer;
             if ((args.MetaKey || args.CtrlKey) && DataGrid.SortMode == SortMode.Multiple)
-                await InvokeAsync(() => DataGrid.ExtendSortAsync(Column.PropertyName, SortDirection, Column.GetLocalSortFunc(), Column.Comparer));
+                await InvokeAsync(() => DataGrid.ExtendSortAsync(Column.PropertyName, SortDirection, Column.GetLocalSortFunc(), comparer));
             else
-                await InvokeAsync(() => DataGrid.SetSortAsync(Column.PropertyName, SortDirection, Column.GetLocalSortFunc(), Column.Comparer));
+                await InvokeAsync(() => DataGrid.SetSortAsync(Column.PropertyName, SortDirection, Column.GetLocalSortFunc(), comparer));
         }
 
         internal async Task RemoveSortAsync()

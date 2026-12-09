@@ -4,9 +4,10 @@
 - **Feature ID**: 027
 - **Feature Slug**: datagrid-custom-sorting-rules
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: In Progress
 - **Priority**: 27
 - **Dependencies**: []
+- **Started At**: 2026-12-09T07:30:03Z
 
 ---
 

@@ -357,9 +357,10 @@
       "title": "DataGrid Multi-Column Custom Sorting Rules and Natural Sort",
       "module": "DataGrid",
       "priority": 27,
-      "status": "ready",
+      "status": "in_progress",
       "specification": "specifications/027-datagrid-custom-sorting-rules.md",
-      "dependencies": []
+      "dependencies": [],
+      "started_at": "2026-12-09T07:30:03Z"
     },
     {
       "id": "028",

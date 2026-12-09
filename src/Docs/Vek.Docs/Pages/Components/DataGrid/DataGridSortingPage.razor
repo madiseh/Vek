@@ -42,10 +42,9 @@
         <DocsPageSection>
             <SectionHeader Title="Advanced Sorting">
                 <Description>
-                    The <CodeInline>&lt;VekDataGrid></CodeInline> allows you to provide your own <CodeInline>Comparer</CodeInline> for advanced sorting. Keep in mind that the <CodeInline>Comparer</CodeInline>
-                    will use the same object passed by the <CodeInline>SortBy</CodeInline> parameter. If <CodeInline>SortBy</CodeInline> is not supplied, it will use the column item for its comparison.
-                    You can also manually call <CodeInline>SetSortAsync</CodeInline> on the DataGrid while passing your <CodeInline>Comparer</CodeInline>.
-                    <CodeInline>Comparer</CodeInline> must implement <CodeInline>IComparer&lt;object></CodeInline>. This example uses a natural sorting algorithm to sort strings with numbers properly.
+                  Set <CodeInline>SortComparer</CodeInline> on a column to customize how its sort values are compared. It takes precedence over the legacy <CodeInline>Comparer</CodeInline> parameter.
+                  <CodeInline>NaturalSortComparer</CodeInline> sorts embedded numbers naturally and accepts a culture and <CodeInline>CompareOptions</CodeInline> for string collation.
+                  Hold <CodeInline>Ctrl</CodeInline> while sorting another column to add it as a secondary sort; each column keeps its own comparer.
                 </Description>
             </SectionHeader>
             <SectionContent DarkenBackground="true" Code="@nameof(DataGridCustomSortingExample)" ShowCode="false" Block="true" FullWidth="true">

@@ -382,6 +382,16 @@ namespace Vek
         public IComparer<object?>? Comparer { get; set; } = null;
 
         /// <summary>
+        /// Compares the values used to sort this column.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>null</c>. When set, this comparer takes precedence over <see cref="Comparer"/>.
+        /// </remarks>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Sorting)]
+        public IComparer<object?>? SortComparer { get; set; }
+
+        /// <summary>
         /// The function used to sort values in this column.
         /// </summary>
         [Parameter]
