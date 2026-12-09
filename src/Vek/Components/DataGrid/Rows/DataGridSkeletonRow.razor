@@ -1,0 +1,49 @@
+@namespace Vek
+@inherits VekComponentBase
+@typeparam T
+@using System.Globalization
+@using Vek.Utilities
+
+<tr @attributes="UserAttributes" class="vek-table-row vek-datagrid-skeleton-row" aria-hidden="true" role="row">
+    @if (DataGrid?.ColumnVirtualizationEntries != null)
+    {
+        @foreach (var entry in DataGrid.ColumnVirtualizationEntries)
+        {
+            if (entry.IsSpacer)
+            {
+                <td class="vek-datagrid-column-virtualizer-spacer" aria-hidden="true" style="@DataGrid.GetColumnSpacerStyle(entry.SpacerWidth)"></td>
+            }
+            else
+            {
+                var column = entry.Column!;
+                if (column.HiddenState.Value)
+                {
+                    continue;
+                }
+
+                var cellClass = new CssBuilder("vek-table-cell")
+                    .AddClass("vek-table-cell-hide", column.HideSmall)
+                    .AddClass("sticky-left", column.IsPinnedLeft)
+                    .AddClass("sticky-right", column.IsPinnedRight)
+                    .AddClass("sticky-left-last", column.IsLastStickyLeft)
+                    .AddClass("sticky-right-first", column.IsFirstStickyRight)
+                    .AddClass(column.CellClass)
+                    .Build();
+
+                var cellStyle = new StyleBuilder()
+                    .AddStyle(column.CellStyle)
+                    .AddStyle("left", column.StickyLeftOffsetPx, when: column.StickyLeftOffsetPx is not null)
+                    .AddStyle("right", column.StickyRightOffsetPx, when: column.StickyRightOffsetPx is not null)
+                    .Build();
+
+                <td class="@cellClass" style="@cellStyle" role="gridcell" tabindex="-1">
+                    <VekSkeleton Animation="@_animationState.Value"
+                                 SkeletonType="@_skeletonTypeState.Value"
+                                 Height="@_skeletonHeightState.Value"
+                                 Width="@_skeletonWidthState.Value" />
+                </td>
+            }
+        }
+    }
+}
+</tr>

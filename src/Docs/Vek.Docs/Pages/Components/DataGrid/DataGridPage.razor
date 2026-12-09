@@ -24,6 +24,21 @@
         </DocsPageSection>
 
         <DocsPageSection>
+            <SectionHeader Title="Loading States & Skeleton Rows">
+                <Description>
+                    <CodeInline>&lt;VekDataGrid&gt;</CodeInline> provides three presentation modes for asynchronous loading via <CodeInline>LoadingMode</CodeInline>:
+                    <CodeInline>SkeletonRows</CodeInline> (displays placeholder shimmering skeleton rows that match column dimensions),
+                    <CodeInline>SpinnerOverlay</CodeInline> (renders a semi-transparent backdrop overlay with a centered circular progress spinner), and
+                    <CodeInline>LinearProgressBar</CodeInline> (the classic top header indeterminate bar).
+                    While loading is active, row and cell click interactions are automatically blocked.
+                </Description>
+            </SectionHeader>
+            <SectionContent DarkenBackground="true" Code="@nameof(DataGridLoadingOverlayExample)" ShowCode="false" Block="true" FullWidth="true">
+                <DataGridLoadingOverlayExample />
+            </SectionContent>
+        </DocsPageSection>
+
+        <DocsPageSection>
             <SectionHeader Title="Column Types">
                 <Description>
                     There are two main column types: <CodeInline>&lt;PropertyColumn></CodeInline> and <CodeInline>&lt;TemplateColumn></CodeInline>. PropertyColumns

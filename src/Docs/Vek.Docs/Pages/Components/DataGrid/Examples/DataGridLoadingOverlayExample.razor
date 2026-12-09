@@ -1,0 +1,71 @@
+@namespace Vek.Docs.Examples
+
+<div class="d-flex flex-wrap align-center gap-4 mb-4">
+    <VekSelect @bind-Value="_loadingMode" Label="Loading Presentation Mode" Dense="true" Margin="Margin.Dense" Style="min-width: 220px;">
+        <VekSelectItem Value="DataGridLoadingMode.SkeletonRows">Skeleton Rows</VekSelectItem>
+        <VekSelectItem Value="DataGridLoadingMode.SpinnerOverlay">Spinner Overlay</VekSelectItem>
+        <VekSelectItem Value="DataGridLoadingMode.LinearProgressBar">Linear Progress Bar</VekSelectItem>
+    </VekSelect>
+
+    <VekSwitch @bind-Value="_loading" Label="Loading Active" Color="Color.Primary" />
+
+    <VekButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh" Disabled="@_loading" OnClick="FetchDataAsync">
+        Simulate Server Fetch
+    </VekButton>
+</div>
+
+<VekDataGrid Items="@_employees"
+             T="Employee"
+             Loading="@_loading"
+             LoadingMode="@_loadingMode"
+             SkeletonRowCount="5"
+             SkeletonAnimation="Animation.Shimmer"
+             Bordered="true"
+             Dense="true"
+             Hover="true">
+    <Columns>
+        <PropertyColumn Property="x => x.Id" Title="ID" />
+        <PropertyColumn Property="x => x.FullName" Title="Employee Name" />
+        <PropertyColumn Property="x => x.Department" Title="Department" />
+        <PropertyColumn Property="x => x.Role" Title="Role" />
+        <TemplateColumn Title="Status">
+            <CellTemplate>
+                <VekChip Color="@(context.Item.Status == "Active" ? Color.Success : Color.Default)" Size="Size.Small" Variant="Variant.Outlined">
+                    @context.Item.Status
+                </VekChip>
+            </CellTemplate>
+        </TemplateColumn>
+        <PropertyColumn Property="x => x.PerformanceScore" Title="Score" Format="N1" />
+    </Columns>
+</VekDataGrid>
+
+@code {
+    private bool _loading = false;
+    private DataGridLoadingMode _loadingMode = DataGridLoadingMode.SkeletonRows;
+
+    public record Employee(int Id, string FullName, string Department, string Role, string Status, double PerformanceScore);
+
+    private List<Employee> _employees = new();
+
+    protected override void OnInitialized()
+    {
+        _employees = GenerateEmployees();
+    }
+
+    private async Task FetchDataAsync()
+    {
+        _loading = true;
+        await Task.Delay(1500);
+        _employees = GenerateEmployees();
+        _loading = false;
+    }
+
+    private static List<Employee> GenerateEmployees() => new()
+    {
+        new(101, "Sarah Jenkins", "Engineering", "Principal Architect", "Active", 98.4),
+        new(102, "Michael Chang", "Product", "Senior Product Manager", "Active", 94.1),
+        new(103, "Elena Rostova", "Design", "Staff UI/UX Designer", "Active", 96.7),
+        new(104, "David Kim", "DevOps", "Site Reliability Engineer", "Active", 92.0),
+        new(105, "Amara Okafor", "Engineering", "Senior Frontend Engineer", "Active", 95.8)
+    };
+}
