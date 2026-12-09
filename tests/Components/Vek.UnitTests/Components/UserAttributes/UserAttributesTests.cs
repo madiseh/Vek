@@ -25,6 +25,7 @@ namespace Vek.UnitTests.UserAttributes
             Exclude(typeof(VekDragHandle<>));   // Wrapping component, skip
             Exclude(typeof(VekOverlay));        // Sectioned component, skip
             Exclude(typeof(DataGridGroupRow<>));  // Internal component, skip
+            Exclude(typeof(DataGridColumnBand<>)); // Structural component, no root element
             Exclude(typeof(DataGridVirtualizeRow<>)); // Internal component, skip
             Exclude(typeof(DataGridFilterRow<>)); // Internal component, skip
             Exclude(typeof(DataGridFilterCell<>)); // Internal component, skip

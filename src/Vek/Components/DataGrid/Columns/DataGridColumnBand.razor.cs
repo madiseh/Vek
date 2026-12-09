@@ -51,5 +51,6 @@ public partial class DataGridColumnBand<T> : VekComponentBase
     /// The columns or nested bands grouped by this header.
     /// </summary>
     [Parameter]
+    [Category(CategoryTypes.DataGrid.Appearance)]
     public RenderFragment? ChildContent { get; set; }
 }
