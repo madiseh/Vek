@@ -1243,12 +1243,14 @@
       "title": "Stepper Per-Step Form Validation and Async Cancellable Navigation Guards",
       "module": "Stepper",
       "priority": 96,
-      "status": "in_progress",
+      "status": "completed",
       "specification": "specifications/096-stepper-step-validation-and-cancellable-navigation.md",
       "dependencies": [
         "095"
       ],
-      "started_at": "2026-12-09T10:29:50Z"
+      "started_at": "2026-12-09T10:29:50Z",
+      "completed_at": "2026-12-09T11:07:46Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/198"
     },
     {
       "id": "097",
