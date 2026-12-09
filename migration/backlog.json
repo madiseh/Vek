@@ -357,10 +357,12 @@
       "title": "DataGrid Multi-Column Custom Sorting Rules and Natural Sort",
       "module": "DataGrid",
       "priority": 27,
-      "status": "in_progress",
+      "status": "completed",
       "specification": "specifications/027-datagrid-custom-sorting-rules.md",
       "dependencies": [],
-      "started_at": "2026-12-09T07:30:03Z"
+      "started_at": "2026-12-09T07:30:03Z",
+      "completed_at": "2026-12-09T08:28:06Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/197"
     },
     {
       "id": "028",
