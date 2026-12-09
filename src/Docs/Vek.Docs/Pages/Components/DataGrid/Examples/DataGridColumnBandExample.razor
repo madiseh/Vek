@@ -1,0 +1,29 @@
+@namespace Vek.Docs.Examples
+
+<VekDataGrid T="DataGridColumnBandItem" Items="Items" Bordered="true" Dense="true">
+    <Columns>
+        <DataGridColumnBand Title="Employee">
+            <DataGridColumnBand Title="Identity">
+                <PropertyColumn Property="item => item.Name" Title="Name" FixedStyle="DataGridFixedStyle.Left" />
+                <PropertyColumn Property="item => item.Role" Title="Role" FixedStyle="DataGridFixedStyle.Left" />
+            </DataGridColumnBand>
+            <PropertyColumn Property="item => item.Department" Title="Department" />
+        </DataGridColumnBand>
+        <DataGridColumnBand Title="Performance">
+            <PropertyColumn Property="item => item.Quarter" Title="Quarter" />
+            <PropertyColumn Property="item => item.Score" Title="Score" />
+        </DataGridColumnBand>
+        <PropertyColumn Property="item => item.Location" Title="Location" />
+    </Columns>
+</VekDataGrid>
+
+@code {
+    private static readonly IReadOnlyList<DataGridColumnBandItem> Items =
+    [
+        new("Amina Yusuf", "Designer", "Product", "Q1", 92, "Istanbul"),
+        new("Leo Martin", "Engineer", "Platform", "Q2", 87, "Berlin"),
+        new("Mina Park", "Analyst", "Research", "Q3", 95, "Seoul")
+    ];
+
+    private sealed record DataGridColumnBandItem(string Name, string Role, string Department, string Quarter, int Score, string Location);
+}

@@ -4,9 +4,12 @@
 - **Feature ID**: 029
 - **Feature Slug**: datagrid-column-band-hierarchy
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 29
 - **Dependencies**: []
+- **Pull Request**: https://github.com/madiseh/Vek/pull/202
+- **Started At**: 2026-12-09T12:35:30Z
+- **Completed At**: 2026-12-09T13:19:36Z
 
 ---
 

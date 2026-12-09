@@ -54,6 +54,12 @@ namespace Vek
         public VekDataGrid<T> DataGrid { get; set; } = null!;
 
         /// <summary>
+        /// The nearest header band containing this column, when one is configured.
+        /// </summary>
+        [CascadingParameter]
+        internal DataGridColumnBand<T>? HeaderBand { get; set; }
+
+        /// <summary>
         /// The value stored in this column.
         /// </summary>
         [Parameter] public T? Value { get; set; }
