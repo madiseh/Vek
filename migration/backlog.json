@@ -385,10 +385,12 @@
       "title": "DataGrid Multi-Row Column Band Hierarchy and Header Groups",
       "module": "DataGrid",
       "priority": 29,
-      "status": "in_progress",
+      "status": "completed",
       "specification": "specifications/029-datagrid-column-band-hierarchy.md",
       "dependencies": [],
-      "started_at": "2026-12-09T12:35:30Z"
+      "started_at": "2026-12-09T12:35:30Z",
+      "completed_at": "2026-12-09T13:19:36Z",
+      "pr_url": "https://github.com/madiseh/Vek/pull/202"
     },
     {
       "id": "030",
