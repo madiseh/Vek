@@ -63,6 +63,16 @@ namespace Vek
         public Column<T>? Column { get; set; }
 
         /// <summary>
+        /// The number of header rows occupied by this column header.
+        /// </summary>
+        /// <remarks>
+        /// Defaults to <c>1</c>.
+        /// </remarks>
+        [Parameter]
+        [Category(CategoryTypes.DataGrid.Appearance)]
+        public int RowSpan { get; set; } = 1;
+
+        /// <summary>
         /// The content within this header cell.
         /// </summary>
         [Parameter]

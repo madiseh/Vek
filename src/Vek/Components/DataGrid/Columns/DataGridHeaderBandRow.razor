@@ -1,0 +1,13 @@
+@namespace Vek
+
+<tr class="vek-table-row vek-datagrid-header-band-row">
+    @ChildContent
+</tr>
+
+@code {
+    /// <summary>
+    /// The cells rendered in this header band row.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
