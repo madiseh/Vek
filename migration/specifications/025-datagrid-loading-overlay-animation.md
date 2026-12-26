@@ -4,9 +4,12 @@
 - **Feature ID**: 025
 - **Feature Slug**: datagrid-loading-overlay-animation
 - **Module**: DataGrid
-- **Status**: Ready
+- **Status**: Completed
 - **Priority**: 25
 - **Dependencies**: []
+- **Pull Request**: https://github.com/madiseh/Vek/pull/200
+- **Started At**: 2026-12-09T11:36:05Z
+- **Completed At**: 2026-12-09T12:19:22Z
 
 ---
 

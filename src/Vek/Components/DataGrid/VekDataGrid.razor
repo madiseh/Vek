@@ -17,7 +17,7 @@
 <CascadingValue IsFixed="true" Value="this">@Columns</CascadingValue>
 
 <CascadingValue IsFixed="true" Value="this">
-    <div @attributes="UserAttributes" class="@Classname" style="@Stylename">
+    <div @attributes="UserAttributes" class="@Classname" style="@Stylename" aria-busy="@(Loading ? "true" : null)">
         @if (Items != null || HasServerData)
         {
             @if (ToolBarContent != null)
@@ -92,6 +92,8 @@
                 <VekDropContainer @ref="_dropContainer" T="Column<T>" Items="@RenderedColumns" ItemsSelector="(item, dropzone) => RenderedColumnsItemsSelector(item, dropzone)" ItemDropped="ItemUpdatedAsync" CanDropClass="@DropAllowedClass" NoDropClass="@DropNotAllowedClass" ApplyDropClassesOnDragStarted="@ApplyDropClassesOnDragStarted">
                     <ChildContent>
                         <table @attributes="TableAttributes" class="vek-table-root" style="@TableRootStyle"
+                               aria-busy="@(Loading ? "true" : null)"
+                               inert="@(Loading ? string.Empty : null)"
                                role="@(IsAriaGrid ? "grid" : null)"
                                aria-multiselectable="@(_selectionModeState.Value == DataGridSelectionMode.CellRange || (_keyboardNavigationEnabledState.Value && MultiSelection) ? "true" : null)"
                                aria-activedescendant="@ActiveCellId"
@@ -273,7 +275,7 @@
                                         }
                                     </tr>
                                 }
-                                @if (Loading)
+                                @if (Loading && _loadingModeState.Value == DataGridLoadingMode.LinearProgressBar)
                                 {
                                     <tr>
                                         <th colspan="1000" class="vek-table-loading">
@@ -283,84 +285,92 @@
                                 }
                             </thead>
                             <tbody class="@BodyClassname">
-                                @{
+                                @if (Loading && _loadingModeState.Value == DataGridLoadingMode.SkeletonRows)
+                                {
+                                    for (var i = 0; i < _skeletonRowCountState.Value; i++)
+                                    {
+                                        <DataGridSkeletonRow T="T" DataGrid="this" Animation="@_skeletonAnimationState.Value" SkeletonHeight="@_skeletonHeightState.Value" />
+                                    }
+                                }
+                                else
+                                {
                                     // Reading CurrentPageItems refreshes FilteredItems, and with it the grouping state, so it has to happen before IsGrouped picks which body to render.
                                     var hasCurrentPageItems = CurrentPageItems.Any();
-                                }
-                                @if (HasNewRow && IsNewRowAtTop)
-                                {
-                                    <CascadingValue TValue="EditContext" Value="@NewRowEditContext" IsFixed="true">
-                                        <tr class="vek-table-row vek-data-grid-new-row" aria-label="New row">
-                                            @NewRowCells(NewRowItem!)
-                                        </tr>
-                                        @if (NewRowEditContext is not null)
-                                        {
-                                            <tr class="vek-table-row vek-data-grid-validation-row">
-                                                <td colspan="1000">
-                                                    <DataGridValidationSummary />
-                                                </td>
-                                            </tr>
-                                        }
-                                    </CascadingValue>
-                                }
-                                @if (Virtualize || hasCurrentPageItems || HasNewRow)
-                                {
-                                    if (IsGrouped)
+                                    if (HasNewRow && IsNewRowAtTop)
                                     {
-                                        var groupItemsPage = GroupItemsPage;
-                                        var groupDefinitions = GetGroupDefinitions(_groupDefinition!, groupItemsPage);
-                                        if (!groupItemsPage.Any() && !HasNewRow)
-                                        {
-                                            <tr>
-                                                <th colspan="1000" class="vek-table-empty-row">
-                                                    <div Class="my-3">
-                                                        @NoRecordsContent
-                                                    </div>
-                                                </th>
+                                        <CascadingValue TValue="EditContext" Value="@NewRowEditContext" IsFixed="true">
+                                            <tr class="vek-table-row vek-data-grid-new-row" aria-label="New row">
+                                                @NewRowCells(NewRowItem!)
                                             </tr>
-                                        }
-                                        foreach (var g in groupDefinitions)
+                                            @if (NewRowEditContext is not null)
+                                            {
+                                                <tr class="vek-table-row vek-data-grid-validation-row">
+                                                    <td colspan="1000">
+                                                        <DataGridValidationSummary />
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </CascadingValue>
+                                    }
+                                    if (Virtualize || hasCurrentPageItems || HasNewRow)
+                                    {
+                                        if (IsGrouped)
                                         {
-                                            <DataGridGroupRow T="T" Items="@g.Grouping" 
-                                            GroupDefinition="@g"                                                             
-                                            GroupClass="@GroupClass"
-                                            GroupStyle="@GroupStyle"
-                                            GroupClassFunc="@GroupClassFunc"
-                                            GroupStyleFunc="@GroupStyleFunc"
-                                            DataGrid="this"
+                                            var groupItemsPage = GroupItemsPage;
+                                            var groupDefinitions = GetGroupDefinitions(_groupDefinition!, groupItemsPage);
+                                            if (!groupItemsPage.Any() && !HasNewRow)
+                                            {
+                                                <tr>
+                                                    <th colspan="1000" class="vek-table-empty-row">
+                                                        <div Class="my-3">
+                                                            @NoRecordsContent
+                                                        </div>
+                                                    </th>
+                                                </tr>
+                                            }
+                                            foreach (var g in groupDefinitions)
+                                            {
+                                                <DataGridGroupRow T="T" Items="@g.Grouping"
+                                                GroupDefinition="@g"
+                                                GroupClass="@GroupClass"
+                                                GroupStyle="@GroupStyle"
+                                                GroupClassFunc="@GroupClassFunc"
+                                                GroupStyleFunc="@GroupStyleFunc"
+                                                DataGrid="this"
+                                                RowClick="@(args => OnRowClickedAsync(args.args, args.item, args.index))"
+                                                ContextRowClick="@(args => OnContextMenuClickedAsync(args.args, args.item, args.index))" />
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <DataGridVirtualizeRow T="T" DataGrid="this"
                                             RowClick="@(args => OnRowClickedAsync(args.args, args.item, args.index))"
                                             ContextRowClick="@(args => OnContextMenuClickedAsync(args.args, args.item, args.index))" />
                                         }
+                                        if (HasNewRow && IsNewRowAtBottom)
+                                        {
+                                            <tr class="vek-table-row vek-data-grid-new-row" aria-label="New row">
+                                                @NewRowCells(NewRowItem!)
+                                            </tr>
+                                        }
                                     }
-                                    else
+                                    else if (Loading ? LoadingContent != null : NoRecordsContent != null)
                                     {
-                                        <DataGridVirtualizeRow T="T" DataGrid="this" 
-                                        RowClick="@(args => OnRowClickedAsync(args.args, args.item, args.index))" 
-                                        ContextRowClick="@(args => OnContextMenuClickedAsync(args.args, args.item, args.index))" />
-                                    }
-                                    @if (HasNewRow && IsNewRowAtBottom)
-                                    {
-                                        <tr class="vek-table-row vek-data-grid-new-row" aria-label="New row">
-                                            @NewRowCells(NewRowItem!)
+                                        <tr>
+                                            <th colspan="1000" class="vek-table-empty-row">
+                                                <div Class="my-3">
+                                                    @if (Loading)
+                                                    {
+                                                        @LoadingContent
+                                                    }
+                                                    else
+                                                    {
+                                                        @NoRecordsContent
+                                                    }
+                                                </div>
+                                            </th>
                                         </tr>
                                     }
-                                }
-                                else if (Loading ? LoadingContent != null : NoRecordsContent != null)
-                                {
-                                    <tr>
-                                        <th colspan="1000" class="vek-table-empty-row">
-                                            <div Class="my-3">
-                                                @if (Loading)
-                                                {
-                                                    @LoadingContent
-                                                }
-                                                else
-                                                {
-                                                    @NoRecordsContent
-                                                }
-                                            </div>
-                                        </th>
-                                    </tr>
                                 }
                             </tbody>
                             <tfoot class="@FootClassname">
@@ -406,6 +416,12 @@
                         }
                     </ItemRenderer>
                 </VekDropContainer>
+                @if (Loading && _loadingModeState.Value == DataGridLoadingMode.SpinnerOverlay)
+                {
+                    <div class="vek-datagrid-loading-overlay" role="status" aria-live="polite" aria-label="@Localizer[LanguageResource.VekDataGrid_Loading]">
+                        <VekProgressCircular Indeterminate="true" Color="@LoadingProgressColor" aria-hidden="true" />
+                    </div>
+                }
             </div>
             @if (_selectionModeState.Value == DataGridSelectionMode.CellRange && _selectedCellRangeState.Value is not null)
             {
@@ -840,12 +856,12 @@
                         <VekIconButton Class="remove-filter-button" Icon="@Icons.Material.Filled.Close" OnClick="@filter.RemoveFilterAsync" Size="@Size.Small" Style="align-self: flex-end" aria-label="@Localizer[LanguageResource.VekDataGrid_RemoveFilter]"></VekIconButton>
                     </VekItem>
                     <VekItem xs="4">
-                        <VekSelect T="Column<T>" 
+                        <VekSelect T="Column<T>"
                                    Value="@filter.FilterColumn"
                                    ValueChanged="@filter.FieldChanged"
-                                   FullWidth="true" 
-                                   Label="@Localizer[LanguageResource.VekDataGrid_Column]" 
-                                   Dense="true" 
+                                   FullWidth="true"
+                                   Label="@Localizer[LanguageResource.VekDataGrid_Column]"
+                                   Dense="true"
                                    Margin="@Margin.Dense"
                                    Class="filter-field"
                                    AutoFocus="@autoFocus">
