@@ -1045,6 +1045,83 @@ namespace Vek.UnitTests.Components
             }
         }
 
+        /// <summary>
+        /// Allows direct navigation when linear ordering is disabled.
+        /// </summary>
+        [Test]
+        public async Task LinearFalse_AllowsJumpingToAnyEnabledStep()
+        {
+            var stepper = Context.Render<VekStepper>(self =>
+            {
+                self.Add(x => x.Linear, false);
+                self.AddChildContent<VekStep>(step => step.Add(x => x.Title, "A"));
+                self.AddChildContent<VekStep>(step => step.Add(x => x.Title, "B"));
+                self.AddChildContent<VekStep>(step => step.Add(x => x.Title, "C"));
+            });
+            await stepper.WaitForAssertionAsync(() => stepper.Instance.ActiveStep?.Title.Should().Be("A"));
+
+            await stepper.FindAll(".vek-step")[2].ClickAsync();
+
+            stepper.Instance.GetState<int>(nameof(VekStepper.ActiveIndex)).Should().Be(2);
+            stepper.FindAll(".vek-step")[2].ClassList.Should().Contain("active");
+        }
+
+        /// <summary>
+        /// Keeps completed step indexes and step checkmarks synchronized.
+        /// </summary>
+        [Test]
+        public async Task CompletedSteps_BindsIndexesAndRendersCompletedIcon()
+        {
+            IReadOnlyCollection<int>? completedIndexes = null;
+            var stepper = Context.Render<VekStepper>(self =>
+            {
+                self.Add(x => x.Linear, false);
+                self.Add(x => x.ActiveIndex, 1);
+                self.Add(x => x.CompletedSteps, new[] { 0 });
+                self.Add(x => x.CompletedStepsChanged, EventCallback.Factory.Create<IReadOnlyCollection<int>>(this, values => completedIndexes = values));
+                self.AddChildContent<VekStep>(step => step.Add(x => x.Title, "Profile"));
+                self.AddChildContent<VekStep>(step => step.Add(x => x.Title, "Details"));
+                self.AddChildContent<VekStep>(step => step.Add(x => x.Title, "Review"));
+            });
+            await stepper.WaitForAssertionAsync(() => stepper.Instance.ActiveStep?.Title.Should().Be("Details"));
+
+            stepper.FindAll(".vek-step-label-icon")[0].QuerySelectorAll("path").Should().NotBeEmpty();
+
+            await stepper.Find(".vek-stepper-button-next").ClickAsync();
+
+            completedIndexes.Should().NotBeNull();
+            completedIndexes.Should().Contain(new[] { 0, 1 });
+            stepper.FindAll(".vek-step-label-icon")[1].QuerySelectorAll("path").Should().NotBeEmpty();
+        }
+
+        /// <summary>
+        /// Prevents revisiting a completed step that is not editable.
+        /// </summary>
+        [Test]
+        public async Task CompletedStep_WhenNotEditable_CannotBeRevisited()
+        {
+            var stepper = Context.Render<VekStepper>(self =>
+            {
+                self.Add(x => x.Linear, false);
+                self.Add(x => x.ActiveIndex, 1);
+                self.AddChildContent<VekStep>(step =>
+                {
+                    step.Add(x => x.Title, "Profile");
+                    step.Add(x => x.Completed, true);
+                    step.Add(x => x.Editable, false);
+                });
+                self.AddChildContent<VekStep>(step => step.Add(x => x.Title, "Details"));
+            });
+            await stepper.WaitForAssertionAsync(() => stepper.Instance.ActiveStep?.Title.Should().Be("Details"));
+
+            var completedStep = stepper.FindAll(".vek-step")[0];
+            completedStep.IsDisabled().Should().BeTrue();
+
+            await completedStep.ClickAsync();
+
+            stepper.Instance.GetState<int>(nameof(VekStepper.ActiveIndex)).Should().Be(1);
+        }
+
         [Test]
         public async Task Stepper_ShouldOnlySetAriaControlsForRenderedStepPanel()
         {

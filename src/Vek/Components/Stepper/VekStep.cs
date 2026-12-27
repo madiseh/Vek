@@ -23,7 +23,7 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
         CompletedState = registerScope.RegisterParameter<bool>(nameof(Completed))
             .WithParameter(() => Completed)
             .WithEventCallback(() => CompletedChanged)
-            .WithChangeHandler(OnParameterChanged);
+              .WithChangeHandler(OnCompletedChangedAsync);
         DisabledState = registerScope.RegisterParameter<bool>(nameof(Disabled))
             .WithParameter(() => Disabled)
             .WithEventCallback(() => DisabledChanged)
@@ -36,6 +36,9 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
             .WithParameter(() => Skipped)
             .WithEventCallback(() => SkippedChanged)
             .WithChangeHandler(OnParameterChanged);
+        EditableState = registerScope.RegisterParameter<bool>(nameof(Editable))
+            .WithParameter(() => Editable)
+            .WithChangeHandler(OnParameterChanged);
     }
 
     private bool _disposed;
@@ -45,6 +48,7 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
     internal readonly ParameterState<bool> DisabledState;
     internal readonly ParameterState<bool> HasErrorState;
     internal readonly ParameterState<bool> SkippedState;
+    internal readonly ParameterState<bool> EditableState;
 
     internal string Styles => new StyleBuilder()
         .AddStyle(Style)
@@ -57,10 +61,10 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
 
     internal string LabelIconClassname =>
         new CssBuilder("vek-step-label-icon")
-            .AddClass($"vek-{(CompletedStepColor.HasValue ? CompletedStepColor.Value.ToStringFast(true) : Parent?.CompletedStepColor.ToStringFast(true))}", CompletedState && !HasErrorState && Parent?.CompletedStepColor != Color.Default && (Parent?.ActiveStep != this || (Parent?.IsCompleted == true && Parent?.NonLinear == false)))
+              .AddClass($"vek-{(CompletedStepColor.HasValue ? CompletedStepColor.Value.ToStringFast(true) : Parent?.CompletedStepColor.ToStringFast(true))}", CompletedState && !HasErrorState && Parent?.CompletedStepColor != Color.Default && (Parent?.ActiveStep != this || (Parent?.IsCompleted == true && Parent?.IsLinear == true)))
             .AddClass($"vek-{(ErrorStepColor.HasValue ? ErrorStepColor.Value.ToStringFast(true) : Parent?.ErrorStepColor.ToStringFast(true))}", HasErrorState)
             .AddClass($"vek-{(SkippedStepColor.HasValue ? SkippedStepColor.Value.ToStringFast(true) : Parent?.SkippedStepColor.ToStringFast(true))}", SkippedState)
-            .AddClass($"vek-{Parent?.CurrentStepColor.ToStringFast(true)}", Parent?.ActiveStep == this && !(Parent?.IsCompleted == true && Parent?.NonLinear == false))
+              .AddClass($"vek-{Parent?.CurrentStepColor.ToStringFast(true)}", Parent?.ActiveStep == this && !(Parent?.IsCompleted == true && Parent?.IsLinear == true))
             .Build();
 
     internal string LabelContentClassname =>
@@ -153,6 +157,16 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
     public bool Completed { get; set; }
 
     /// <summary>
+    /// Whether a completed step can be revisited and edited.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <c>true</c> to preserve navigation to previously completed steps.
+    /// </remarks>
+    [Parameter, ParameterState]
+    [Category(CategoryTypes.List.Behavior)]
+    public bool Editable { get; set; } = true;
+
+    /// <summary>
     /// Occurs when <see cref="Completed"/> has changed.
     /// </summary>
     [Parameter]
@@ -241,6 +255,9 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
     bool IStepContext.Completed => CompletedState.Value;
 
     /// <inheritdoc />
+    bool IStepContext.Editable => EditableState.Value;
+
+    /// <inheritdoc />
     bool IStepContext.Disabled => DisabledState.Value;
 
     /// <inheritdoc />
@@ -268,7 +285,14 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
     {
         await CompletedState.SetValueAsync(value);
         if (refreshParent)
+        {
+            if (Parent is not null)
+            {
+                await Parent.OnStepCompletedChangedAsync(this, value);
+            }
+
             RefreshParent();
+        }
     }
 
     /// <inheritdoc />
@@ -285,6 +309,16 @@ public class VekStep : VekComponentBase, IStepContext, IAsyncDisposable
         await SkippedState.SetValueAsync(value);
         if (refreshParent)
             RefreshParent();
+    }
+
+    private async Task OnCompletedChangedAsync()
+    {
+        if (Parent is not null)
+        {
+            await Parent.OnStepCompletedChangedAsync(this, CompletedState.Value);
+        }
+
+        RefreshParent();
     }
 
     private void OnParameterChanged() => RefreshParent();

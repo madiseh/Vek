@@ -9,19 +9,20 @@
     <div class="@NavClassname" role="tablist">
         @foreach (var step in _steps)
         {
-            bool isActive = ActiveStep == step;
+                    bool isActive = ActiveStep == step;
+                    bool isDisabled = step.DisabledState.Value || (step.CompletedState.Value && !step.EditableState.Value);
             string stepClassname = new CssBuilder()
                 .AddClass("vek-step")
                 .AddClass("active", isActive)
                 .AddClass("vek-ripple", Ripple)
-                .AddClass("vek-clickable", NonLinear && !step.DisabledState.Value)
+                        .AddClass("vek-clickable", !IsLinear && !isDisabled)
                 .AddClass("vek-step-error", step.HasErrorState.Value)
                 .AddClass("vek-step-completed", step.CompletedState.Value)
                 .AddClass("vek-step-skipped", step.SkippedState.Value)
                 .Build();
 
             <button class="@stepClassname" role="tab" type="button" id="@GetStepButtonId(step)" aria-controls="@GetStepPanelIdIfRendered(step)" aria-selected="@(isActive.ToString().ToLowerInvariant())"
-                    @onclick="@(async e => await OnStepClickAsync(step, e))" disabled="@step.DisabledState.Value">
+                            @onclick="@(async e => await OnStepClickAsync(step, e))" disabled="@isDisabled">
                 @RenderStepLabel(step, isActive)
             </button>
 
