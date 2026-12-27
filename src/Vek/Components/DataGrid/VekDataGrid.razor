@@ -107,20 +107,30 @@
                                 <CascadingValue Name="IsOnlyHeader" IsFixed="true" Value="true">
                                     @Header
                                 </CascadingValue>
-                                <tr class="vek-table-row">
-                                    @foreach (var entry in ColumnVirtualizationEntries)
+                                @if (HeaderBandDepth > 0)
+                                {
+                                    @foreach (var rowIndex in Enumerable.Range(0, HeaderBandDepth + 1))
                                     {
-                                        if (entry.IsSpacer)
-                                        {
-                                            <th class="vek-datagrid-column-virtualizer-spacer" aria-hidden="true" style="@GetColumnSpacerStyle(entry.SpacerWidth)"></th>
-                                        }
-                                        else
-                                        {
-                                            var column = entry.Column!;
-                                            <HeaderCell @key="column" SortDirection="@(GetColumnSortDirection(column.PropertyName))" T="T" Column="@column"></HeaderCell>
-                                        }
+                                        <DataGridHeaderBandRow @key="rowIndex" ChildContent="@GetHeaderBandRow(rowIndex, HeaderBandDepth + 1)" />
                                     }
-                                </tr>
+                                }
+                                else
+                                {
+                                    <tr class="vek-table-row">
+                                        @foreach (var entry in ColumnVirtualizationEntries)
+                                        {
+                                            if (entry.IsSpacer)
+                                            {
+                                                <th class="vek-datagrid-column-virtualizer-spacer" aria-hidden="true" style="@GetColumnSpacerStyle(entry.SpacerWidth)"></th>
+                                            }
+                                            else
+                                            {
+                                                var column = entry.Column!;
+                                                <HeaderCell @key="column" SortDirection="@(GetColumnSortDirection(column.PropertyName))" T="T" Column="@column"></HeaderCell>
+                                            }
+                                        }
+                                    </tr>
+                                }
                                 @if (_filtersMenuVisible && FilterMode == DataGridFilterMode.Simple)
                                 {
                                     <VekOverlay @bind-Visible="@_filtersMenuVisible" AutoClose OnClosed="@OnFiltersPanelClosed"></VekOverlay>

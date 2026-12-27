@@ -130,6 +130,108 @@ namespace Vek
         internal bool HasFocusedRow => _focusedRowEnabledState.Value;
         internal bool IsKeyboardNavigationEnabled => _keyboardNavigationEnabledState.Value;
         internal bool IsAriaGrid => _keyboardNavigationEnabledState.Value || _selectionModeState.Value == DataGridSelectionMode.CellRange;
+        internal int HeaderBandDepth => RenderedColumns
+            .Where(column => !column.HiddenState.Value)
+            .Select(column => GetHeaderBandDepth(column.HeaderBand))
+            .DefaultIfEmpty()
+            .Max();
+
+        private static int GetHeaderBandDepth(DataGridColumnBand<T>? band)
+        {
+            var depth = 0;
+            for (var current = band; current is not null; current = current.ParentBand)
+            {
+                depth++;
+            }
+
+            return depth;
+        }
+
+        internal RenderFragment GetHeaderBandRow(int rowIndex, int rowCount) => builder =>
+        {
+            var entries = ColumnVirtualizationEntries;
+            for (var index = 0; index < entries.Count; index++)
+            {
+                var entry = entries[index];
+                if (entry.IsSpacer)
+                {
+                    builder.OpenElement(0, "th");
+                    builder.AddAttribute(1, "class", "vek-datagrid-column-virtualizer-spacer");
+                    builder.AddAttribute(2, "aria-hidden", "true");
+                    builder.AddAttribute(3, "style", GetColumnSpacerStyle(entry.SpacerWidth));
+                    builder.CloseElement();
+                    continue;
+                }
+
+                var column = entry.Column!;
+                var path = GetHeaderBandPath(column.HeaderBand);
+                if (rowIndex >= path.Count)
+                {
+                    if (rowIndex == path.Count)
+                    {
+                        builder.OpenComponent<HeaderCell<T>>(4);
+                        builder.SetKey(column);
+                        builder.AddAttribute(5, "Column", column);
+                        builder.AddAttribute(6, "SortDirection", GetColumnSortDirection(column.PropertyName));
+                        builder.AddAttribute(7, "RowSpan", rowCount - rowIndex);
+                        builder.CloseComponent();
+                    }
+
+                    continue;
+                }
+
+                var band = path[rowIndex];
+                var fixedStyle = column.EffectiveFixedStyle;
+                var lastColumn = column;
+                var columnSpan = Math.Max(1, column.HeaderColSpan);
+                while (index + 1 < entries.Count &&
+                       !entries[index + 1].IsSpacer &&
+                       GetHeaderBandPath(entries[index + 1].Column!.HeaderBand) is { } nextPath &&
+                       nextPath.Count > rowIndex &&
+                       ReferenceEquals(nextPath[rowIndex], band) &&
+                       entries[index + 1].Column!.EffectiveFixedStyle == fixedStyle)
+                {
+                    index++;
+                    lastColumn = entries[index].Column!;
+                    columnSpan += Math.Max(1, lastColumn.HeaderColSpan);
+                }
+
+                var className = new CssBuilder("vek-table-cell vek-datagrid-header-band")
+                    .AddClass("sticky-left", fixedStyle == DataGridFixedStyle.Left)
+                    .AddClass("sticky-left-last", fixedStyle == DataGridFixedStyle.Left && lastColumn.IsLastStickyLeft)
+                    .AddClass("sticky-right", fixedStyle == DataGridFixedStyle.Right)
+                    .AddClass("sticky-right-first", fixedStyle == DataGridFixedStyle.Right && column.IsFirstStickyRight)
+                    .AddClass(band.HeaderClass)
+                    .Build();
+                var style = new StyleBuilder()
+                    .AddStyle("left", column.StickyLeftOffsetPx, fixedStyle == DataGridFixedStyle.Left)
+                    .AddStyle("right", lastColumn.StickyRightOffsetPx, fixedStyle == DataGridFixedStyle.Right)
+                    .AddStyle(band.HeaderStyle)
+                    .Build();
+
+                builder.OpenElement(8, "th");
+                builder.SetKey((band, column));
+                builder.AddAttribute(9, "scope", "colgroup");
+                builder.AddAttribute(10, "colspan", columnSpan);
+                builder.AddAttribute(11, "class", className);
+                builder.AddAttribute(12, "style", style);
+                builder.AddContent(13, band.HeaderTemplate ?? (contentBuilder => contentBuilder.AddContent(0, band.Title)));
+                builder.CloseElement();
+            }
+        };
+
+        private static List<DataGridColumnBand<T>> GetHeaderBandPath(DataGridColumnBand<T>? band)
+        {
+            var path = new List<DataGridColumnBand<T>>();
+            for (var current = band; current is not null; current = current.ParentBand)
+            {
+                path.Add(current);
+            }
+
+            path.Reverse();
+            return path;
+        }
+
         internal int CurrentFocusedIndex => _focusedRowIndexState.Value;
         internal int CurrentFocusedColumnIndex => _focusedColumnIndexState.Value;
         internal T? CurrentFocusedItem => _focusedItemState.Value;
@@ -3457,6 +3559,7 @@ namespace Vek
 
         internal void AddColumn(Column<T> column)
         {
+            var previousHeaderBandDepth = HeaderBandDepth;
             if (column.Tag?.ToString() == "hierarchy-column")
             {
                 if (column is TemplateColumn<T> templateColumn)
@@ -3504,6 +3607,10 @@ namespace Vek
             }
 
             UpdateStickyColumnOffsets();
+            if (HeaderBandDepth > previousHeaderBandDepth)
+            {
+                StateHasChanged();
+            }
         }
 
         internal CancellationToken CancelServerDataToken()
